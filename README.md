@@ -2,7 +2,7 @@
 
 Jeu idle / gacha / RPG sur navigateur : un village vit sur le dos d'une bête cosmique endormie.
 
-Jouer : https://mycslelaphein.github.io/le-dormeur/
+Jouer : https://mycslelaphein.github.io/Le-Dormeur/
 
 ```bash
 npm install

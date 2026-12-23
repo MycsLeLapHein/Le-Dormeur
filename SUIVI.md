@@ -9,6 +9,7 @@ Phase 1, idées 1 à 16 de la liste (prototype jouable).
 - Tests de la simulation, publication automatique sur GitHub Pages.
 
 ## En cours
+- En ligne sur https://mycslelaphein.github.io/Le-Dormeur/
 - Essai de Mycs sur téléphone (critère : en 5 minutes, comprendre sans explication et hésiter à monter l'avidité).
 
 ## À faire
