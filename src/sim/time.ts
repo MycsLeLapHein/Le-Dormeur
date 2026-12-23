@@ -1,0 +1,108 @@
+// Le temps qui passe : jeu actif, grand réveil et absence.
+import { balance, greeds, world, zones, GRAFT_IDS, RESOURCE_IDS } from './data';
+import { stepHunt } from './combat';
+import { creature, healRate, noResources, pick, random, harvestBonus } from './state';
+import type { GameEvent, GameState, OfflineReport } from './types';
+
+/** Détruit une partie du village, garde les héros et passe à la créature suivante. */
+export function awaken(state: GameState): void {
+  const kept = balance.awakening.keptShare;
+  let lostLevels = 0;
+  let lostBuildings = 0;
+  for (const tile of state.tiles) {
+    if (!tile.building) continue;
+    const level = Math.floor(tile.building.level * kept);
+    lostLevels += tile.building.level - level;
+    if (level === 0) {
+      tile.building = null;
+      lostBuildings++;
+    } else tile.building.level = level;
+  }
+  const lostResources = noResources();
+  for (const r of RESOURCE_IDS) {
+    lostResources[r] = state.resources[r] - Math.floor(state.resources[r] * kept);
+    state.resources[r] -= lostResources[r];
+  }
+  for (const h of state.heroes) h.hp = 1;
+  state.awakenings++;
+  state.stardust += world.rewards.awakeningStardust;
+  const id = creature(state).id;
+  if (!state.creaturesSeen.includes(id)) state.creaturesSeen.push(id);
+  state.gauge = 0;
+  state.zone = 0;
+  state.zoneMax = 0;
+  state.greed = 'prudent';
+  state.hunt = null;
+  state.report = null;
+  state.awakening = { lostLevels, lostBuildings, lostResources, stardust: world.rewards.awakeningStardust };
+}
+
+/** Héros restés au village : ils se soignent. */
+function rest(state: GameState, seconds: number): void {
+  const away = new Set(state.hunt?.fighters.map((f) => f.id));
+  for (const h of state.heroes) if (!away.has(h.id)) h.hp = Math.min(1, h.hp + healRate(state) * seconds);
+  state.lullabyCooldown = Math.max(0, state.lullabyCooldown - seconds);
+}
+
+/** `safe` : en l'absence du joueur, la jauge ne dépasse pas le plafond et la bête ne se réveille pas. */
+export function step(state: GameState, dt: number, safe = false): GameEvent[] {
+  const events: GameEvent[] = [];
+  rest(state, dt);
+  if (!safe) state.clock += dt;
+  const hunt = state.hunt;
+  if (!hunt) {
+    state.gauge = Math.max(0, state.gauge - balance.gauge.decayPerSecond * creature(state).decay * dt);
+    return events;
+  }
+  const points = hunt.dream ? world.dreams.gauge : greeds[hunt.greed].gauge;
+  const next = state.gauge + (points * creature(state).gauge * dt) / balance.hunt.duration;
+  state.gauge = safe ? Math.max(state.gauge, Math.min(world.offline.gaugeCap, next)) : next;
+  if (!safe && state.gauge >= balance.gauge.max - 1e-6) {
+    awaken(state);
+    events.push({ kind: 'awakening' });
+    return events;
+  }
+  stepHunt(state, dt, events);
+  return events;
+}
+
+/** Calcule au retour ce qui s'est passé pendant l'absence (plafonnée). */
+export function applyOffline(state: GameState, seconds: number): OfflineReport | null {
+  const { offline } = world;
+  if (seconds < offline.minSeconds) return null;
+  const counted = Math.min(seconds, offline.capHours * 3600);
+  const gaugeBefore = state.gauge;
+  const resourcesBefore = { ...state.resources };
+  const stardustBefore = state.stardust;
+  const events: string[] = [];
+
+  // Une chasse commencée avant de partir se termine.
+  if (state.hunt) {
+    while (state.hunt) step(state, balance.tick, true);
+    events.push('La chasse en cours s’est terminée.');
+    state.report = null;
+  }
+  const hours = counted / 3600;
+  const mult = zones[state.zone].loot * harvestBonus(state) * hours;
+  for (const r of RESOURCE_IDS) state.resources[r] += Math.round(offline.perHour[r] * mult);
+  state.stardust += Math.floor(offline.stardustPerHour * hours);
+
+  const change = offline.gaugePerHour[state.greed] * creature(state).gauge * hours;
+  state.gauge = change > 0 ? Math.max(state.gauge, Math.min(offline.gaugeCap, state.gauge + change)) : Math.max(0, state.gauge + change);
+
+  const hurt = state.heroes.some((h) => h.hp < 1);
+  rest(state, counted);
+  if (hurt) events.push('Les blessés se sont reposés.');
+  for (let i = 0; i < Math.floor(hours / offline.graftEveryHours); i++) {
+    const graft = pick(state, GRAFT_IDS);
+    state.grafts[graft]++;
+    events.push(`Vos héros ont trouvé une greffe (${graft === 'oeil' ? 'œil' : graft === 'ecaille' ? 'écaille' : 'nerf'}).`);
+  }
+  const stories = ['Un parasite a volé une chaussette, puis l’a rendue.', 'La bête s’est retournée dans son sommeil.', 'Une étoile filante a frôlé le village.', 'Liane a arrosé une écaille. Elle a poussé.'];
+  if (hours >= 0.5) events.push(stories[Math.floor(random(state) * stories.length)]);
+  if (state.gauge >= offline.gaugeCap - 0.01) events.push('La bête a failli se réveiller, mais elle vous a attendu.');
+
+  const loot = noResources();
+  for (const r of RESOURCE_IDS) loot[r] = state.resources[r] - resourcesBefore[r];
+  return (state.offline = { seconds: counted, loot, stardust: state.stardust - stardustBefore, gaugeBefore, gaugeAfter: state.gauge, events });
+}

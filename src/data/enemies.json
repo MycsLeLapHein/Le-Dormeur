@@ -1,14 +1,137 @@
 {
   "attackEvery": 1.2,
   "types": {
-    "tique": { "name": "Tique cristal", "hp": 40, "dmg": 6, "loot": { "cristaux": 1.3 } },
-    "ver": { "name": "Ver d'écaille", "hp": 60, "dmg": 8, "loot": { "ecailles": 1.1 } },
-    "spore": { "name": "Spore", "hp": 25, "dmg": 4, "loot": { "seve": 0.8 } },
-    "boss": { "name": "Boss de zone", "hp": 220, "dmg": 14, "loot": { "cristaux": 4, "ecailles": 2, "seve": 1 } }
+    "tique": {
+      "name": "Tique cristal",
+      "hp": 40,
+      "dmg": 6,
+      "loot": {
+        "cristaux": 1.3
+      }
+    },
+    "ver": {
+      "name": "Ver d'écaille",
+      "hp": 60,
+      "dmg": 8,
+      "loot": {
+        "ecailles": 1.1
+      }
+    },
+    "spore": {
+      "name": "Spore",
+      "hp": 25,
+      "dmg": 4,
+      "loot": {
+        "seve": 0.8
+      }
+    },
+    "boss": {
+      "name": "Boss de zone",
+      "hp": 220,
+      "dmg": 14,
+      "loot": {
+        "cristaux": 4,
+        "ecailles": 2,
+        "seve": 1
+      }
+    },
+    "reve-forge": {
+      "name": "Golem d’enclume",
+      "hp": 750,
+      "dmg": 20,
+      "loot": {
+        "cristaux": 20,
+        "ecailles": 10,
+        "seve": 8
+      },
+      "ability": "anvil",
+      "desc": "frappe très fort le tank"
+    },
+    "reve-caserne": {
+      "name": "Légion fantôme",
+      "hp": 800,
+      "dmg": 12,
+      "loot": {
+        "cristaux": 20,
+        "ecailles": 10,
+        "seve": 8
+      },
+      "ability": "summon",
+      "desc": "appelle des renforts"
+    },
+    "reve-infirmerie": {
+      "name": "Méduse fiévreuse",
+      "hp": 750,
+      "dmg": 14,
+      "loot": {
+        "cristaux": 20,
+        "ecailles": 10,
+        "seve": 8
+      },
+      "ability": "regen",
+      "desc": "se soigne sans cesse"
+    },
+    "reve-berceuse": {
+      "name": "Marchand de sable",
+      "hp": 890,
+      "dmg": 14,
+      "loot": {
+        "cristaux": 20,
+        "ecailles": 10,
+        "seve": 8
+      },
+      "ability": "sleep",
+      "desc": "endort un héros"
+    },
+    "reve-observatoire": {
+      "name": "Cyclope astral",
+      "hp": 940,
+      "dmg": 12,
+      "loot": {
+        "cristaux": 20,
+        "ecailles": 10,
+        "seve": 8
+      },
+      "ability": "crush",
+      "desc": "frappe tout le monde"
+    }
   },
   "zones": [
-    { "name": "La Nuque", "power": 1, "loot": 1, "boss": "Tique-Reine", "mix": ["tique", "tique", "ver", "spore"] },
-    { "name": "L'Échine", "power": 1.35, "loot": 1.35, "boss": "Ver Ancien", "mix": ["tique", "ver", "ver", "spore"] },
-    { "name": "La Queue", "power": 1.8, "loot": 1.8, "boss": "Spore-Mère", "mix": ["tique", "ver", "spore", "spore"] }
+    {
+      "name": "La Nuque",
+      "power": 1,
+      "loot": 1,
+      "boss": "Tique-Reine",
+      "mix": [
+        "tique",
+        "tique",
+        "ver",
+        "spore"
+      ]
+    },
+    {
+      "name": "L'Échine",
+      "power": 1.35,
+      "loot": 1.35,
+      "boss": "Ver Ancien",
+      "mix": [
+        "tique",
+        "ver",
+        "ver",
+        "spore"
+      ]
+    },
+    {
+      "name": "La Queue",
+      "power": 1.8,
+      "loot": 1.8,
+      "boss": "Spore-Mère",
+      "mix": [
+        "tique",
+        "ver",
+        "spore",
+        "spore"
+      ]
+    }
   ]
 }

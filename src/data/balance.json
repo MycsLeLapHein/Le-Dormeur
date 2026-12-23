@@ -1,15 +1,58 @@
 {
   "tick": 0.1,
-  "hunt": { "duration": 40, "bossAt": 26, "spawnEvery": 2.4, "maxEnemies": 4, "defeatLootKept": 0.5, "minHpToJoin": 0.2 },
-  "greed": {
-    "prudent": { "name": "Prudent", "harvest": 1, "gauge": 2, "enemyPower": 1 },
-    "normal": { "name": "Normal", "harvest": 1.6, "gauge": 5, "enemyPower": 1.15 },
-    "goinfre": { "name": "Goinfre", "harvest": 2.5, "gauge": 12, "enemyPower": 1.35 }
+  "hunt": {
+    "duration": 40,
+    "bossAt": 26,
+    "spawnEvery": 2.4,
+    "maxEnemies": 4,
+    "defeatLootKept": 0.5,
+    "minHpToJoin": 0.2
   },
-  "gauge": { "max": 100, "decayPerSecond": 0.1, "shiver": 50, "quake": 75, "eye": 90 },
-  "awakening": { "harvestBonus": 0.15, "enemyHpBonus": 0.2, "keptShare": 0.5 },
-  "healing": { "ratePerSecond": 0.02, "hpPerSeve": 20 },
-  "levels": { "statPerLevel": 0.08 },
-  "tiles": { "total": 8, "start": 3, "cost": { "cristaux": 60 }, "costGrowth": 1.6 },
-  "creatures": ["Somnole", "Grand-Ronfleur", "Mère des Songes", "Colosse Assoupi"]
+  "greed": {
+    "prudent": {
+      "name": "Prudent",
+      "harvest": 1,
+      "gauge": 2,
+      "enemyPower": 1
+    },
+    "normal": {
+      "name": "Normal",
+      "harvest": 1.6,
+      "gauge": 5,
+      "enemyPower": 1.15
+    },
+    "goinfre": {
+      "name": "Goinfre",
+      "harvest": 2.5,
+      "gauge": 12,
+      "enemyPower": 1.35
+    }
+  },
+  "gauge": {
+    "max": 100,
+    "decayPerSecond": 0.1,
+    "shiver": 50,
+    "quake": 75,
+    "eye": 90
+  },
+  "awakening": {
+    "harvestBonus": 0.15,
+    "enemyHpBonus": 0.2,
+    "keptShare": 0.5
+  },
+  "healing": {
+    "ratePerSecond": 0.02,
+    "hpPerSeve": 20
+  },
+  "levels": {
+    "statPerLevel": 0.08
+  },
+  "tiles": {
+    "total": 8,
+    "start": 3,
+    "cost": {
+      "cristaux": 60
+    },
+    "costGrowth": 1.6
+  }
 }

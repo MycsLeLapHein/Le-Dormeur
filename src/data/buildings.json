@@ -1,8 +1,48 @@
 {
   "costGrowth": 1.6,
   "types": {
-    "forge": { "name": "Forge", "effect": "+10 % d'attaque", "cost": { "cristaux": 50, "ecailles": 15 }, "attackBonus": 0.1 },
-    "caserne": { "name": "Caserne", "effect": "+1 niveau de héros (5e héros au niv. 2, 6e au niv. 4)", "cost": { "cristaux": 80, "seve": 10 }, "heroLevels": 1 },
-    "infirmerie": { "name": "Infirmerie", "effect": "soins 25 % plus rapides", "cost": { "cristaux": 40, "seve": 15 }, "healBonus": 0.25 }
+    "forge": {
+      "name": "Forge",
+      "effect": "+10 % d'attaque",
+      "cost": {
+        "cristaux": 50,
+        "ecailles": 15
+      },
+      "attackBonus": 0.1
+    },
+    "caserne": {
+      "name": "Caserne",
+      "effect": "+1 niveau de héros (5e héros au niv. 2, 6e au niv. 4)",
+      "cost": {
+        "cristaux": 80,
+        "seve": 10
+      },
+      "heroLevels": 1
+    },
+    "infirmerie": {
+      "name": "Infirmerie",
+      "effect": "soins 25 % plus rapides",
+      "cost": {
+        "cristaux": 40,
+        "seve": 15
+      },
+      "healBonus": 0.25
+    },
+    "berceuse": {
+      "name": "Berceuse",
+      "effect": "chante contre de la sève pour calmer la bête",
+      "cost": {
+        "cristaux": 70,
+        "seve": 30
+      }
+    },
+    "observatoire": {
+      "name": "Observatoire",
+      "effect": "prévoit le réveil, les rêves et la nuit",
+      "cost": {
+        "cristaux": 90,
+        "ecailles": 30
+      }
+    }
   }
 }

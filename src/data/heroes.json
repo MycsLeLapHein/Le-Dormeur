@@ -1,14 +1,263 @@
 [
-  { "id": "brume", "name": "Brume", "role": "tank", "hp": 120, "atk": 6, "unlockBarracks": 0,
-    "spell": { "name": "Rempart", "kind": "shield", "cooldown": 9, "power": 0.5, "duration": 3 } },
-  { "id": "pixel", "name": "Pixel", "role": "attaquant", "hp": 70, "atk": 14, "unlockBarracks": 0,
-    "spell": { "name": "Frappe filante", "kind": "strike", "cooldown": 7, "power": 3 } },
-  { "id": "liane", "name": "Liane", "role": "soigneur", "hp": 80, "atk": 4, "heal": 8, "unlockBarracks": 0,
-    "spell": { "name": "Pluie de sève", "kind": "rain", "cooldown": 11, "power": 1.5 } },
-  { "id": "grappin", "name": "Grappin", "role": "recolteur", "hp": 70, "atk": 5, "harvestBonus": 0.25, "unlockBarracks": 0,
-    "spell": { "name": "Grand filet", "kind": "net", "cooldown": 10, "power": 1.5 } },
-  { "id": "comete", "name": "Comète", "role": "attaquant", "hp": 70, "atk": 13, "unlockBarracks": 2,
-    "spell": { "name": "Frappe filante", "kind": "strike", "cooldown": 8, "power": 3 } },
-  { "id": "galet", "name": "Galet", "role": "tank", "hp": 110, "atk": 7, "unlockBarracks": 4,
-    "spell": { "name": "Rempart", "kind": "shield", "cooldown": 10, "power": 0.5, "duration": 3 } }
+  {
+    "id": "brume",
+    "name": "Brume",
+    "role": "tank",
+    "hp": 120,
+    "atk": 6,
+    "unlockBarracks": 0,
+    "spell": {
+      "name": "Rempart",
+      "kind": "shield",
+      "cooldown": 9,
+      "power": 0.5,
+      "duration": 3
+    },
+    "temperament": "protecteur",
+    "rarity": "commun",
+    "gacha": true,
+    "starter": true
+  },
+  {
+    "id": "pixel",
+    "name": "Pixel",
+    "role": "attaquant",
+    "hp": 70,
+    "atk": 14,
+    "unlockBarracks": 0,
+    "spell": {
+      "name": "Frappe filante",
+      "kind": "strike",
+      "cooldown": 7,
+      "power": 3
+    },
+    "temperament": "courageux",
+    "rarity": "commun",
+    "gacha": true,
+    "starter": true
+  },
+  {
+    "id": "liane",
+    "name": "Liane",
+    "role": "soigneur",
+    "hp": 80,
+    "atk": 4,
+    "heal": 8,
+    "unlockBarracks": 0,
+    "spell": {
+      "name": "Pluie de sève",
+      "kind": "rain",
+      "cooldown": 11,
+      "power": 1.5
+    },
+    "temperament": "peureux",
+    "rarity": "commun",
+    "gacha": true,
+    "starter": true
+  },
+  {
+    "id": "grappin",
+    "name": "Grappin",
+    "role": "recolteur",
+    "hp": 70,
+    "atk": 5,
+    "harvestBonus": 0.25,
+    "unlockBarracks": 0,
+    "spell": {
+      "name": "Grand filet",
+      "kind": "net",
+      "cooldown": 10,
+      "power": 1.5
+    },
+    "temperament": "avare",
+    "rarity": "commun",
+    "gacha": true,
+    "starter": true
+  },
+  {
+    "id": "comete",
+    "name": "Comète",
+    "role": "attaquant",
+    "hp": 70,
+    "atk": 13,
+    "unlockBarracks": 2,
+    "spell": {
+      "name": "Frappe filante",
+      "kind": "strike",
+      "cooldown": 8,
+      "power": 3
+    },
+    "temperament": "courageux",
+    "rarity": "commun",
+    "gacha": false,
+    "starter": false
+  },
+  {
+    "id": "galet",
+    "name": "Galet",
+    "role": "tank",
+    "hp": 110,
+    "atk": 7,
+    "unlockBarracks": 4,
+    "spell": {
+      "name": "Rempart",
+      "kind": "shield",
+      "cooldown": 10,
+      "power": 0.5,
+      "duration": 3
+    },
+    "temperament": "protecteur",
+    "rarity": "commun",
+    "gacha": false,
+    "starter": false
+  },
+  {
+    "id": "mousse",
+    "name": "Mousse",
+    "role": "soigneur",
+    "rarity": "rare",
+    "temperament": "protecteur",
+    "hp": 95,
+    "atk": 5,
+    "unlockBarracks": 0,
+    "gacha": true,
+    "starter": false,
+    "heal": 10,
+    "spell": {
+      "name": "Rosée",
+      "kind": "rain",
+      "cooldown": 10,
+      "power": 1.6
+    }
+  },
+  {
+    "id": "silex",
+    "name": "Silex",
+    "role": "attaquant",
+    "rarity": "rare",
+    "temperament": "courageux",
+    "hp": 85,
+    "atk": 17,
+    "unlockBarracks": 0,
+    "gacha": true,
+    "starter": false,
+    "spell": {
+      "name": "Taille-silex",
+      "kind": "strike",
+      "cooldown": 7,
+      "power": 3
+    }
+  },
+  {
+    "id": "bulle",
+    "name": "Bulle",
+    "role": "recolteur",
+    "rarity": "rare",
+    "temperament": "avare",
+    "hp": 85,
+    "atk": 7,
+    "unlockBarracks": 0,
+    "gacha": true,
+    "starter": false,
+    "harvestBonus": 0.35,
+    "spell": {
+      "name": "Essaim de bulles",
+      "kind": "net",
+      "cooldown": 9,
+      "power": 1.6
+    }
+  },
+  {
+    "id": "titan",
+    "name": "Titanin",
+    "role": "tank",
+    "rarity": "epique",
+    "temperament": "protecteur",
+    "hp": 170,
+    "atk": 9,
+    "unlockBarracks": 0,
+    "gacha": true,
+    "starter": false,
+    "spell": {
+      "name": "Rempart",
+      "kind": "shield",
+      "cooldown": 9,
+      "power": 0.6,
+      "duration": 3.5
+    }
+  },
+  {
+    "id": "nova",
+    "name": "Nova",
+    "role": "attaquant",
+    "rarity": "epique",
+    "temperament": "peureux",
+    "hp": 80,
+    "atk": 23,
+    "unlockBarracks": 0,
+    "gacha": true,
+    "starter": false,
+    "spell": {
+      "name": "Éclat de nova",
+      "kind": "strike",
+      "cooldown": 7,
+      "power": 3.5
+    }
+  },
+  {
+    "id": "sillage",
+    "name": "Sillage",
+    "role": "soigneur",
+    "rarity": "epique",
+    "temperament": "courageux",
+    "hp": 105,
+    "atk": 7,
+    "unlockBarracks": 0,
+    "gacha": true,
+    "starter": false,
+    "heal": 13,
+    "spell": {
+      "name": "Voie lactée",
+      "kind": "rain",
+      "cooldown": 9,
+      "power": 2
+    }
+  },
+  {
+    "id": "aster",
+    "name": "Astérine",
+    "role": "attaquant",
+    "rarity": "legendaire",
+    "temperament": "courageux",
+    "hp": 105,
+    "atk": 28,
+    "unlockBarracks": 0,
+    "gacha": true,
+    "starter": false,
+    "spell": {
+      "name": "Pluie d’astres",
+      "kind": "net",
+      "cooldown": 9,
+      "power": 2
+    }
+  },
+  {
+    "id": "orbe",
+    "name": "Orbelin",
+    "role": "tank",
+    "rarity": "legendaire",
+    "temperament": "avare",
+    "hp": 210,
+    "atk": 13,
+    "unlockBarracks": 0,
+    "gacha": true,
+    "starter": false,
+    "spell": {
+      "name": "Rempart",
+      "kind": "shield",
+      "cooldown": 8,
+      "power": 0.7,
+      "duration": 4
+    }
+  }
 ]

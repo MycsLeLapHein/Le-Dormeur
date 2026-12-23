@@ -14,7 +14,7 @@ npm run build   # version à publier (dossier dist/)
 | Dossier | Contenu |
 |---|---|
 | `src/sim/` | Règles du jeu, sans affichage, testées dans `tests/` |
-| `src/data/` | Équilibrage en JSON : héros, ennemis, bâtiments, ressources |
+| `src/data/` | Équilibrage en JSON : héros, capsules, greffes, ennemis, bâtiments, créatures, absence |
 | `src/render/` | Affichage PixiJS |
 | `src/ui/` | Menus en HTML |
 | `src/assets/` | Dessins SVG provisoires : remplacer un fichier du même nom suffit |

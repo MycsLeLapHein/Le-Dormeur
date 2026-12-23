@@ -1,0 +1,30 @@
+{
+  "costOne": 100,
+  "costTen": 900,
+  "startStardust": 300,
+  "maxStars": 5,
+  "statPerStar": 0.12,
+  "refund": 50,
+  "pity": {
+    "rare": 10,
+    "epique": 30
+  },
+  "rarities": {
+    "commun": {
+      "name": "Commun",
+      "rate": 0.6
+    },
+    "rare": {
+      "name": "Rare",
+      "rate": 0.28
+    },
+    "epique": {
+      "name": "Épique",
+      "rate": 0.1
+    },
+    "legendaire": {
+      "name": "Légendaire",
+      "rate": 0.02
+    }
+  }
+}

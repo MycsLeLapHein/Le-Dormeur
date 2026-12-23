@@ -1,0 +1,81 @@
+{
+  "creatures": [
+    {
+      "id": "baleine",
+      "name": "Baleine stellaire",
+      "rule": "Son chant apaise : la jauge redescend deux fois plus vite.",
+      "gauge": 1,
+      "decay": 2,
+      "harvest": 1,
+      "enemyHp": 1,
+      "stardust": 1
+    },
+    {
+      "id": "tortue",
+      "name": "Tortue-planète",
+      "rule": "Sommeil lourd : jauge 25 % plus lente, parasites 25 % plus résistants.",
+      "gauge": 0.75,
+      "decay": 1,
+      "harvest": 1,
+      "enemyHp": 1.25,
+      "stardust": 1
+    },
+    {
+      "id": "dragon",
+      "name": "Dragon comète",
+      "rule": "Sommeil léger : jauge 30 % plus rapide, récolte +20 %, poussière doublée.",
+      "gauge": 1.3,
+      "decay": 1,
+      "harvest": 1.2,
+      "enemyHp": 1,
+      "stardust": 2
+    }
+  ],
+  "rewards": {
+    "bossStardust": 30,
+    "awakeningStardust": 150,
+    "dreamStardust": 150,
+    "dreamPearls": 3,
+    "nightPearls": 2,
+    "nightStardust": 2
+  },
+  "dreams": {
+    "everyHunts": 5,
+    "gauge": 3
+  },
+  "night": {
+    "every": 600,
+    "duration": 120
+  },
+  "offline": {
+    "minSeconds": 60,
+    "capHours": 8,
+    "gaugeCap": 95,
+    "perHour": {
+      "cristaux": 160,
+      "ecailles": 80,
+      "seve": 60
+    },
+    "stardustPerHour": 20,
+    "graftEveryHours": 4,
+    "gaugePerHour": {
+      "prudent": -20,
+      "normal": 4,
+      "goinfre": 12
+    }
+  },
+  "lullaby": {
+    "seve": 20,
+    "calm": 8,
+    "calmPerLevel": 4,
+    "cooldown": 60
+  },
+  "bestiary": {
+    "milestones": [
+      10,
+      50,
+      200
+    ],
+    "harvestPerStar": 0.01
+  }
+}

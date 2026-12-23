@@ -1,0 +1,78 @@
+import { balance, buildingGrowth, buildings, heroes, world, RESOURCE_IDS } from './data';
+import { buildingLevels, canPay, heroStats, noResources, ownedHero, pay, teamSize } from './state';
+import type { BuildingType, GameState, Resources } from './types';
+
+function scaled(cost: Partial<Resources>, factor: number): Resources {
+  const out = noResources();
+  for (const r of RESOURCE_IDS) out[r] = Math.round((cost[r] ?? 0) * factor);
+  return out;
+}
+export const buildingCost = (type: BuildingType, currentLevel: number): Resources =>
+  scaled(buildings[type].cost, buildingGrowth ** currentLevel);
+export function tileCost(state: GameState): Resources {
+  const bought = state.tiles.filter((t) => t.unlocked).length - balance.tiles.start;
+  return scaled(balance.tiles.cost, balance.tiles.costGrowth ** bought);
+}
+
+export function unlockTile(state: GameState, index: number): boolean {
+  const tile = state.tiles[index];
+  if (!tile || tile.unlocked || !pay(state, tileCost(state))) return false;
+  tile.unlocked = true;
+  return true;
+}
+
+/** Construit sur une case vide, ou améliore le bâtiment déjà présent. */
+export function build(state: GameState, index: number, type: BuildingType): boolean {
+  const tile = state.tiles[index];
+  if (!tile?.unlocked || (tile.building && tile.building.type !== type)) return false;
+  const level = tile.building?.level ?? 0;
+  if (!pay(state, buildingCost(type, level))) return false;
+  tile.building = { type, level: level + 1 };
+  recruit(state);
+  return true;
+}
+
+export const teamCount = (state: GameState): number => state.heroes.filter((h) => h.inTeam).length;
+
+/** La caserne fait venir des héros supplémentaires. */
+function recruit(state: GameState): void {
+  const barracks = buildingLevels(state, 'caserne');
+  for (const def of heroes) {
+    if (def.unlockBarracks > 0 && def.unlockBarracks <= barracks && !state.heroes.some((h) => h.id === def.id)) {
+      state.heroes.push(ownedHero(def.id, teamCount(state) < teamSize(state)));
+    }
+  }
+}
+
+export function toggleTeam(state: GameState, id: string): boolean {
+  const hero = state.heroes.find((h) => h.id === id);
+  if (!hero || state.hunt) return false;
+  if (hero.inTeam ? teamCount(state) <= 1 : teamCount(state) >= teamSize(state)) return false;
+  hero.inTeam = !hero.inTeam;
+  return true;
+}
+
+export function instantHealCost(state: GameState): number {
+  const missing = state.heroes.reduce((sum, h) => sum + (1 - h.hp) * heroStats(state, h.id).maxHp, 0);
+  return Math.ceil(missing / balance.healing.hpPerSeve);
+}
+export function instantHeal(state: GameState): boolean {
+  const cost = { ...noResources(), seve: instantHealCost(state) };
+  if (state.hunt || cost.seve === 0 || !pay(state, cost)) return false;
+  for (const h of state.heroes) h.hp = 1;
+  return true;
+}
+
+export const lullabyCalm = (state: GameState): number => {
+  const level = buildingLevels(state, 'berceuse');
+  return level ? world.lullaby.calm + (level - 1) * world.lullaby.calmPerLevel : 0;
+};
+export const canSing = (state: GameState): boolean =>
+  lullabyCalm(state) > 0 && state.lullabyCooldown <= 0 && state.gauge > 0 && canPay(state, { ...noResources(), seve: world.lullaby.seve });
+export function sing(state: GameState): boolean {
+  if (!canSing(state)) return false;
+  pay(state, { ...noResources(), seve: world.lullaby.seve });
+  state.gauge = Math.max(0, state.gauge - lullabyCalm(state));
+  state.lullabyCooldown = world.lullaby.cooldown;
+  return true;
+}

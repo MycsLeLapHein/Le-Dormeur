@@ -4,8 +4,8 @@ body { font: 15px/1.35 system-ui, sans-serif; color: #f1ecff; -webkit-user-selec
 #app { display: flex; flex-direction: column; height: 100dvh; max-width: 480px; margin: 0 auto; position: relative;
   background: radial-gradient(120% 60% at 15% 12%, #5a2a7a 0%, transparent 60%), radial-gradient(100% 60% at 95% 40%, #15597a 0%, transparent 60%), #120b2e; }
 #top { padding: max(8px, env(safe-area-inset-top)) 12px 6px; }
-.res { display: flex; gap: 8px; }
-.res span { flex: 1; background: #0006; border-radius: 10px; padding: 5px 6px; text-align: center; font-weight: 700; }
+.res { display: flex; gap: 5px; }
+.res span { flex: 1; background: #0006; border-radius: 10px; padding: 5px 2px; text-align: center; font-weight: 700; font-size: 13px; white-space: nowrap; }
 .res small { display: block; font-weight: 400; font-size: 11px; opacity: .75; }
 .gauge { margin-top: 6px; position: relative; height: 22px; border-radius: 11px; background: #0008; overflow: hidden; }
 .gauge i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #4fd1c5, #ffd166 60%, #ff5d73); background-size: min(100vw, 456px) 100%; }
@@ -34,12 +34,15 @@ button small { display: block; font-size: 12px; opacity: .85; font-weight: 400; 
 .wide { width: 100%; margin-bottom: 8px; text-align: left; padding: 8px 12px; }
 .hero { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .hero img { width: 34px; height: 42px; }
-.hero div { flex: 1; }
-.hero small { opacity: .8; }
+.hero .info { flex: 1; text-align: left; background: #241a52; padding: 5px 8px; min-width: 0; }
+.hero .pick { width: 48px; flex: 0 0 48px; }
+.hero .pick.on { background: #2f8f6b; }
 .bar { display: block; height: 7px; background: #0007; border-radius: 4px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: #5be09a; }
 #tabs { display: flex; background: #120b2e; padding: 4px 4px max(4px, env(safe-area-inset-bottom)); gap: 4px; }
-#tabs button { flex: 1; background: transparent; font-size: 13px; }
+#tabs button { flex: 1; background: transparent; font-size: 18px; padding: 4px 0; position: relative; }
+#tabs button small { font-size: 11px; }
+#tabs button.dot::after { content: ""; position: absolute; top: 5px; right: 18%; width: 8px; height: 8px; border-radius: 4px; background: #ffd166; }
 #tabs button.on { background: #35276f; font-weight: 700; }
 #modal { position: absolute; inset: 0; background: #07041ae6; display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 5; }
 #modal[hidden] { display: none; }
@@ -47,3 +50,27 @@ button small { display: block; font-size: 12px; opacity: .85; font-weight: 400; 
 #modal h2 { margin-bottom: 8px; }
 #modal p { margin-bottom: 10px; }
 textarea { width: 100%; height: 56px; border-radius: 10px; border: 0; background: #0007; color: inherit; padding: 8px; margin-bottom: 8px; font-size: 12px; user-select: text; -webkit-user-select: text; }
+.gap { height: 8px; }
+.dream { background: #6a3fb0; }
+.wrap { flex-wrap: wrap; }
+.row button small { line-height: 1.2; }
+.detail { background: #0004; border-radius: 12px; padding: 8px; margin-bottom: 8px; }
+.stars { color: #ffd166; font-size: 11px; letter-spacing: -1px; }
+.commun { color: #e8e4ff; }
+.rare { color: #6fd0ff; }
+.epique { color: #d59bff; }
+.legendaire { color: #ffd166; }
+.rates { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rates th, .rates td { text-align: left; vertical-align: top; padding: 3px 6px 3px 0; }
+.rates td:nth-child(2) { white-space: nowrap; }
+.entry { display: flex; gap: 8px; align-items: center; background: #241a52; border-radius: 12px; padding: 6px 10px; margin-bottom: 6px; }
+.entry img { width: 34px; height: 34px; }
+.entry span { flex: 1; }
+.entry small { display: block; opacity: .8; font-size: 12px; }
+.entry b { color: #ffd166; }
+#modal .card { max-height: 100%; overflow-y: auto; }
+.pulls { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 6px; margin-bottom: 10px; }
+.pull { background: #0005; border-radius: 10px; padding: 6px 2px; font-size: 12px; }
+.pull img { width: 36px; height: 44px; }
+.pull b, .pull small { display: block; }
+#app.night #stage { box-shadow: inset 0 0 60px 10px #3b2a9a; }

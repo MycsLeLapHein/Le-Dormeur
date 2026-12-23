@@ -1,6 +1,7 @@
 // Affichage PixiJS : lit l'état de la simulation, ne le modifie jamais.
 import { Application, Assets, Container, Graphics, Sprite, Text, type Texture } from 'pixi.js';
 import { balance, heroDef } from '../sim/data';
+import { creature, retreating } from '../sim/game';
 import type { GameEvent, GameState } from '../sim/types';
 import { art } from './art';
 
@@ -93,7 +94,7 @@ export class Scene {
     if (key === this.villageKey) return;
     this.villageKey = key;
     for (const child of this.village.removeChildren()) child.destroy({ children: true });
-    const size = Math.min(width / 6, height * 0.14);
+    const size = Math.min(width / 7, height * 0.11);
     state.tiles.forEach((tile, i) => {
       if (!tile.unlocked) return;
       const col = i % 4;
@@ -131,6 +132,9 @@ export class Scene {
     const breath = Math.sin(t * 1.1);
     const grow = 1 + Math.min(state.awakenings, 3) * 0.07;
     const beastHeight = height * 0.68;
+    const id = creature(state).id;
+    const skin = this.textures[id === 'baleine' ? 'beast' : `beast-${id}`];
+    if (this.beast.texture !== skin) this.beast.texture = skin;
     this.beast.position.set(width / 2, height + 8);
     this.beast.width = width * grow * (1 + breath * 0.008);
     this.beast.height = beastHeight * (1 + breath * 0.022);
@@ -168,7 +172,9 @@ export class Scene {
     const unit = Math.min(width / 390, height / 360);
     const ground = height * 0.43;
     const seen = new Set<string>();
-    state.heroes.forEach((owned, index) => {
+    // Seuls l'équipe et les combattants sont visibles sur le dos de la bête.
+    const shown = state.heroes.filter((h) => (hunt ? hunt.fighters.some((f) => f.id === h.id) : h.inTeam));
+    shown.forEach((owned, index) => {
       const fighter = hunt?.fighters.find((f) => f.id === owned.id);
       let actor = this.heroes.get(owned.id);
       if (!actor) {
@@ -185,12 +191,12 @@ export class Scene {
         const role = heroDef(owned.id).role;
         const front = role === 'tank' ? 2 : role === 'attaquant' ? 1 : 0;
         const slot = hunt!.fighters.indexOf(fighter);
-        x = width * (0.1 + front * 0.13) + (slot > 3 ? width * 0.05 : 0);
+        x = width * (0.1 + front * 0.13) + (slot > 2 ? width * 0.065 : 0) - (retreating(fighter) ? width * 0.05 : 0);
         y = ground + ((slot % 3) - 1) * 26 * unit;
-        down = fighter.hp <= 0;
+        down = fighter.hp <= 0 || fighter.asleep > 0;
         this.bar(actor, fighter.hp / fighter.maxHp, 0x5be09a);
       } else {
-        x = width * (0.5 + (index - (state.heroes.length - 1) / 2) * 0.12);
+        x = width * (0.5 + (index - (shown.length - 1) / 2) * 0.12);
         y = ground + 14 * unit + Math.sin(this.time * 2 + index) * 2;
         down = owned.hp < balance.hunt.minHpToJoin;
         if (owned.hp < 1) this.bar(actor, owned.hp, 0x5be09a);
@@ -211,14 +217,15 @@ export class Scene {
     hunt?.enemies.forEach((e, i) => {
       living.add(e.uid);
       let actor = this.foes.get(e.uid);
-      const size = (e.type === 'boss' ? 80 : 40) * unit;
+      const big = e.type === 'boss' || e.type.startsWith('reve-');
+      const size = (big ? (e.type === 'boss' ? 80 : 100) : 40) * unit;
       if (!actor) {
         actor = this.actor(`enemy-${e.type}`, size, size);
         actor.root.position.set(width + size, ground);
         this.foes.set(e.uid, actor);
       }
-      const x = e.type === 'boss' ? width * 0.82 : width * (0.62 + (i % 2) * 0.16 + (i > 1 ? 0.06 : 0));
-      const y = e.type === 'boss' ? ground + 16 * unit : ground + ((i % 3) - 1) * 30 * unit;
+      const x = big ? width * 0.8 : width * (0.62 + (i % 2) * 0.16 + (i > 1 ? 0.06 : 0));
+      const y = big ? ground + 16 * unit : ground + ((i % 3) - 1) * 30 * unit;
       const glide = Math.min(1, dt * 6);
       this.place(actor, actor.root.x + (x - actor.root.x) * glide + actor.lunge * 40 * unit, y, -1, dt);
       this.bar(actor, e.hp / e.maxHp, 0xff6b7a);
@@ -242,6 +249,9 @@ export class Scene {
       } else if (event.kind === 'heal') {
         const to = this.heroes.get(event.to);
         if (to) this.say(to.root.x + 12, to.root.y - to.body.height * 0.6, `+${Math.round(event.amount)}`, 0x7dffb0, 13);
+      } else if (event.kind === 'status') {
+        const who = this.heroes.get(event.to);
+        if (who) this.say(who.root.x + 14, who.root.y - who.body.height - 14, event.name, 0xc9bcff, 12);
       } else if (event.kind === 'spell') {
         const from = this.heroes.get(event.from);
         if (from) this.say(from.root.x + 20, from.root.y - from.body.height - 16, `✨ ${event.name}`, 0xffe27a, 12);

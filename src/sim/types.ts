@@ -1,7 +1,10 @@
 export type Resource = 'cristaux' | 'ecailles' | 'seve';
 export type Resources = Record<Resource, number>;
 export type Greed = 'prudent' | 'normal' | 'goinfre';
-export type BuildingType = 'forge' | 'caserne' | 'infirmerie';
+export type BuildingType = 'forge' | 'caserne' | 'infirmerie' | 'berceuse' | 'observatoire';
+export type Rarity = 'commun' | 'rare' | 'epique' | 'legendaire';
+export type Temperament = 'courageux' | 'peureux' | 'avare' | 'protecteur';
+export type GraftType = 'ecaille' | 'nerf' | 'oeil';
 
 export interface Tile {
   unlocked: boolean;
@@ -11,15 +14,20 @@ export interface Tile {
 export interface OwnedHero {
   id: string;
   hp: number;
+  stars: number;
+  grafts: GraftType[];
+  inTeam: boolean;
 }
 export interface Fighter {
   id: string;
   hp: number;
   maxHp: number;
   atk: number;
+  grafts: GraftType[];
   cooldown: number;
   spellCooldown: number;
   shield: number;
+  asleep: number;
 }
 export interface Enemy {
   uid: number;
@@ -28,33 +36,51 @@ export interface Enemy {
   maxHp: number;
   dmg: number;
   cooldown: number;
+  abilityCooldown: number;
 }
 export interface Hunt {
   time: number;
   greed: Greed;
   zone: number;
+  /** Type de bâtiment dont on affronte le rêve, ou null pour une chasse normale. */
+  dream: BuildingType | null;
   fighters: Fighter[];
   enemies: Enemy[];
   loot: Resources;
   spawnIn: number;
+  duoIn: number;
   bossSpawned: boolean;
   bossKilled: boolean;
   nextUid: number;
 }
 export interface Report {
-  outcome: 'victoire' | 'retour' | 'defaite';
+  outcome: 'victoire' | 'retour' | 'defaite' | 'reve' | 'reve-rate';
   loot: Resources;
   newZone: boolean;
+  stardust: number;
+  pearls: number;
+  graft: GraftType | null;
 }
 export interface AwakeningReport {
   lostLevels: number;
   lostBuildings: number;
   lostResources: Resources;
+  stardust: number;
+}
+export interface OfflineReport {
+  seconds: number;
+  loot: Resources;
+  stardust: number;
+  gaugeBefore: number;
+  gaugeAfter: number;
+  events: string[];
 }
 export interface GameState {
-  version: 1;
+  version: 2;
   seed: number;
   resources: Resources;
+  stardust: number;
+  pearls: number;
   gauge: number;
   awakenings: number;
   greed: Greed;
@@ -62,15 +88,29 @@ export interface GameState {
   zoneMax: number;
   tiles: Tile[];
   heroes: OwnedHero[];
+  grafts: Record<GraftType, number>;
+  pity: { rare: number; epique: number };
+  /** Secondes de jeu actif : rythme la nuit de rêve. */
+  clock: number;
+  huntsSinceDream: number;
+  lullabyCooldown: number;
+  bossKills: number;
+  kills: Record<string, number>;
+  creaturesSeen: string[];
+  bonds: Record<string, number>;
+  /** Heure (ms) de la dernière présence, tenue par l'interface. */
+  lastSeen: number;
   hunt: Hunt | null;
   report: Report | null;
   awakening: AwakeningReport | null;
+  offline: OfflineReport | null;
 }
 export type GameEvent =
   | { kind: 'attack'; from: string; to: number; damage: number }
   | { kind: 'hurt'; to: string; from: number; damage: number }
   | { kind: 'heal'; to: string; amount: number }
   | { kind: 'spell'; from: string; name: string }
+  | { kind: 'status'; to: string; name: string }
   | { kind: 'death'; uid: number }
   | { kind: 'huntEnd' }
   | { kind: 'awakening' };

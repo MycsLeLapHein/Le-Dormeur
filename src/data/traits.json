@@ -1,0 +1,56 @@
+{
+  "temperaments": {
+    "courageux": {
+      "name": "Courageux",
+      "effect": "vise le plus gros ennemi, +10 % d’attaque",
+      "atk": 1.1
+    },
+    "peureux": {
+      "name": "Peureux",
+      "effect": "sous 35 % de vie, se cache et récupère",
+      "retreatAt": 0.35,
+      "recover": 0.02
+    },
+    "avare": {
+      "name": "Avare",
+      "effect": "achève les plus faibles, +15 % de butin sur ses victimes",
+      "atk": 0.95,
+      "loot": 0.15
+    },
+    "protecteur": {
+      "name": "Protecteur",
+      "effect": "encaisse à la place d’un allié en danger",
+      "guardBelow": 0.4,
+      "reduction": 0.2
+    }
+  },
+  "grafts": {
+    "ecaille": {
+      "name": "Écaille",
+      "effect": "+30 % de vie, attire les coups",
+      "hp": 0.3
+    },
+    "nerf": {
+      "name": "Nerf",
+      "effect": "attaque 35 % plus vite, frappe au hasard",
+      "speed": 0.35
+    },
+    "oeil": {
+      "name": "Œil",
+      "effect": "+30 % d’attaque, traque le plus faible",
+      "atk": 0.3
+    }
+  },
+  "overload": {
+    "stable": 2,
+    "max": 3,
+    "mistake": 0.25
+  },
+  "graftDrop": 0.2,
+  "graftPearls": 6,
+  "bond": {
+    "hunts": 5,
+    "every": 12,
+    "power": 1.5
+  }
+}

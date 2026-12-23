@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { balance, buildings, heroes } from '../src/sim/data';
+import { balance, buildings } from '../src/sim/data';
 import { awaken, build, buildingCost, heroLevel, heroStats, instantHeal, newGame, startHunt, step, tileCost, unlockTile } from '../src/sim/game';
 import { parseSave, serialize } from '../src/sim/save';
 import type { GameEvent, GameState, Greed } from '../src/sim/types';
@@ -60,11 +60,11 @@ describe('récolte et jauge', () => {
     expect(g.gauge).toBeCloseTo(12, 0);
   });
 
-  it('la jauge redescend de 1 toutes les 10 s au repos', () => {
+  it('la jauge redescend au repos, deux fois plus vite sur la baleine', () => {
     const s = newGame();
     s.gauge = 50;
     for (let i = 0; i < 100; i++) step(s, balance.tick);
-    expect(s.gauge).toBeCloseTo(49, 5);
+    expect(s.gauge).toBeCloseTo(48, 5);
   });
 });
 
@@ -88,7 +88,7 @@ describe('réveil', () => {
     expect(s.tiles[0].building).toBeNull();
     expect(s.tiles[1].building).toEqual({ type: 'caserne', level: 2 });
     expect(s.resources).toEqual({ cristaux: 50, ecailles: 5, seve: 0 });
-    expect(s.heroes).toHaveLength(heroes.length);
+    expect(s.heroes).toHaveLength(6);
     expect(s.awakening?.lostBuildings).toBe(1);
   });
 });

@@ -1,11 +1,13 @@
 import './style.css';
 import { balance } from './sim/data';
-import { build, instantHeal, newGame, startHunt, step, unlockTile } from './sim/game';
+import {
+  addGraft, applyOffline, build, craftGraft, instantHeal, isNight, newGame, removeGraft, sing, startDream, startHunt, step, summon, toggleTeam, unlockTile,
+} from './sim/game';
 import { parseSave, serialize } from './sim/save';
-import type { BuildingType, GameEvent, GameState, Greed } from './sim/types';
+import type { BuildingType, GameEvent, GameState, GraftType, Greed } from './sim/types';
 import { Scene } from './render/scene';
 import { morph } from './ui/morph';
-import { awakeningView, bannerText, panelView, tabsView, topView, type Tab, type UiState } from './ui/views';
+import { bannerText, modalView, panelView, tabsView, topView, type Tab, type UiState } from './ui/views';
 
 const SAVE_KEY = 'le-dormeur.save';
 const BACKUP_KEY = 'le-dormeur.save.illisible';
@@ -25,23 +27,38 @@ function load(): GameState {
 }
 
 let state = load();
-const ui: UiState = { tab: 'chasse', tile: 0, confirmReset: false, message: '' };
+const ui: UiState = { tab: 'chasse', tile: 0, hero: '', pulls: [], confirmReset: false, message: '' };
 
 const save = () => localStorage.setItem(SAVE_KEY, serialize(state));
+
+/** Si le joueur était parti (page fermée ou en arrière-plan), calcule son absence. */
+function welcomeBack(): void {
+  const now = Date.now();
+  if (state.lastSeen > 0 && applyOffline(state, (now - state.lastSeen) / 1000)) {
+    state.lastSeen = now;
+    save();
+  }
+  state.lastSeen = now;
+}
 
 function refresh(): void {
   morph($('top'), topView(state));
   morph($('banner'), bannerText(state));
   morph($('panel'), panelView(state, ui));
-  morph($('tabs'), tabsView(ui));
+  morph($('tabs'), tabsView(state, ui));
+  $('app').classList.toggle('night', isNight(state));
   const modal = $('modal');
-  modal.hidden = !state.awakening;
-  if (state.awakening) morph(modal, awakeningView(state));
+  const content = modalView(state, ui);
+  modal.hidden = !content;
+  morph(modal, content);
 }
 
 function importSave(text: string): void {
   try {
     state = parseSave(text);
+    // Un fichier ancien ne donne pas de gains d'absence.
+    state.lastSeen = Date.now();
+    state.offline = null;
     ui.message = '✅ Sauvegarde importée.';
     save();
   } catch (error) {
@@ -83,6 +100,20 @@ const actions: Record<string, (arg: string) => void> = {
   unlock: () => unlockTile(state, ui.tile),
   build: (arg) => build(state, ui.tile, arg as BuildingType),
   heal: () => instantHeal(state),
+  dream: () => startDream(state),
+  sing: () => sing(state),
+  hero: (arg) => (ui.hero = ui.hero === arg ? '' : arg),
+  team: (arg) => toggleTeam(state, arg),
+  graft: (arg) => {
+    const [id, type] = arg.split(':');
+    addGraft(state, id, type as GraftType);
+  },
+  ungraft: (arg) => {
+    const [id, index] = arg.split(':');
+    removeGraft(state, id, Number(index));
+  },
+  craft: (arg) => craftGraft(state, arg as GraftType),
+  summon: (arg) => (ui.pulls = summon(state, arg === '10' ? 10 : 1)),
   export: exportFile,
   copy: async () => {
     const text = serialize(state);
@@ -106,7 +137,11 @@ const actions: Record<string, (arg: string) => void> = {
     ui.confirmReset = false;
     ui.tab = 'chasse';
   },
-  'wake-ok': () => (state.awakening = null),
+  close: () => {
+    if (state.awakening) state.awakening = null;
+    else if (state.offline) state.offline = null;
+    else ui.pulls = [];
+  },
 };
 
 document.addEventListener('click', (event) => {
@@ -118,6 +153,7 @@ document.addEventListener('click', (event) => {
 });
 
 async function main(): Promise<void> {
+  welcomeBack();
   refresh();
   const scene = new Scene();
   await scene.init($('stage'));
@@ -127,7 +163,8 @@ async function main(): Promise<void> {
   let sinceUi = 0;
   let sinceSave = 0;
   const frame = (now: number) => {
-    // Pas de gains en arrière-plan en phase 1 : on borne le temps écoulé.
+    // Une longue pause est traitée comme une absence ; sinon on borne le temps écoulé.
+    welcomeBack();
     const dt = Math.min(0.25, Math.max(0, (now - last) / 1000));
     last = now;
     pending += dt;
