@@ -22,4 +22,4 @@ Phase 1, idées 1 à 16 de la liste (prototype jouable).
 - Au réveil : niveaux de bâtiments et ressources divisés par deux, héros et cases gardés.
 - Les chasses se relancent à la main. La zone suivante s'ouvre après le boss, au choix.
 - Le jeu est en pause quand la page est en arrière-plan (les gains hors ligne sont en phase 2).
-- Publication à chaque envoi sur `main` ou sur la branche `claude/project-thread-mdg8x9`.
+- Publication à chaque mise à jour de `main` (branche créée à la demande de Mycs).

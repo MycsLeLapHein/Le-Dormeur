@@ -2,7 +2,7 @@ name: Publier le jeu
 
 on:
   push:
-    branches: [main, claude/project-thread-mdg8x9]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
