@@ -162,7 +162,7 @@ export class Scene {
   private renderActors(state: GameState, events: GameEvent[], dt: number, width: number, height: number): void {
     const hunt = state.hunt;
     const unit = Math.min(width / 390, height / 360);
-    const ground = height * 0.43;
+    const ground = height * 0.34;
     const seen = new Set<string>();
     // Seuls l'équipe et les combattants sont visibles sur le dos de la bête.
     const shown = state.heroes.filter((h) => (hunt ? hunt.fighters.some((f) => f.id === h.id) : h.inTeam));
@@ -184,19 +184,31 @@ export class Scene {
         const front = role === 'tank' ? 2 : role === 'attaquant' ? 1 : 0;
         const slot = hunt!.fighters.indexOf(fighter);
         x = width * (0.1 + front * 0.155) + (slot > 2 ? width * 0.075 : 0) - (retreating(fighter) ? width * 0.05 : 0);
-        y = ground + 16 * unit + ((slot % 3) - 1) * 36 * unit;
+        y = ground + 34 * unit + ((slot % 3) - 1) * 34 * unit;
         down = fighter.hp <= 0 || fighter.asleep > 0;
+        if (!down) {
+          // Les fées voltigent autour de leur place même au combat.
+          x += Math.sin(this.time * 1.9 + index * 2.1) * 7 * unit;
+          y += Math.sin(this.time * 3.1 + index * 1.3) * 7 * unit;
+        }
         this.bar(actor, fighter.hp / fighter.maxHp, 0x5be09a);
       } else {
         x = width * (0.5 + (index - (shown.length - 1) / 2) * 0.155);
-        y = ground + 14 * unit + Math.sin(this.time * 2 + index) * 2;
+        y = ground + 14 * unit;
         down = owned.hp < balance.hunt.minHpToJoin;
+        if (!down) {
+          // Vol tranquille : dérive de côté et de haut en bas, chacune à son rythme.
+          x += (Math.sin(this.time * 0.8 + index * 2.4) * 16 + Math.sin(this.time * 1.7 + index) * 6) * unit;
+          y += (Math.sin(this.time * 2.2 + index * 1.7) * 9 + Math.sin(this.time * 1.1 + index * 3) * 8) * unit;
+        }
         if (owned.hp < 1) this.bar(actor, owned.hp, 0x5be09a);
         else actor.bar.clear();
       }
       this.place(actor, x, y, 1, dt);
       actor.body.alpha = down ? 0.45 : 1;
-      actor.body.rotation = down ? -1.2 : 0;
+      actor.body.rotation = down ? -1.2 : Math.sin(this.time * 1.8 + index * 2) * 0.09;
+      // Léger battement, comme des ailes.
+      if (!down) actor.body.width *= 1 + Math.sin(this.time * 13 + index) * 0.045;
     });
     for (const [id, actor] of this.heroes) {
       if (!seen.has(id)) {
@@ -290,7 +302,7 @@ export class Scene {
     actor.flash = Math.max(0, actor.flash - dt);
     actor.root.position.set(x, y);
     actor.root.zIndex = y;
-    actor.body.x = direction * actor.lunge * 40;
+    actor.body.x = direction * actor.lunge * 90;
     actor.body.tint = actor.flash > 0 ? 0xff9a9a : 0xffffff;
   }
 }
