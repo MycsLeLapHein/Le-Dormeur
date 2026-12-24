@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { heroes, maxBuildingLevel, quests, talentNodes, zones, enemies } from '../src/sim/data';
-import { build, claim, demolish, heroStats, learn, moveBuilding, newGame, openQuests, resetTalents, startHunt, step, tick, unlockTile } from '../src/sim/game';
+import { build, claim, demolish, heroStats, isAvailable, learn, moveBuilding, newGame, openQuests, resetTalents, startHunt, step, tick, unlockTile } from '../src/sim/game';
 
 const rich = (seed = 1) => {
   const s = newGame(seed);
   Object.assign(s.resources, { cristaux: 1e7, ecailles: 1e7, seve: 1e7 });
+  s.unlocked = ['berceuse', 'observatoire', 'mine', 'atelier', 'verger', 'fontaine', 'lanterne'];
   return s;
 };
 
@@ -90,5 +91,30 @@ describe('vitesse ×2', () => {
     const fast = run(1);
     expect(fast.hunt!.time).toBeCloseTo(20);
     expect(fast.clock).toBeCloseTo(10);
+  });
+});
+
+describe('déblocage des bâtiments', () => {
+  it('s’ouvre avec la progression et ne se reperd pas', () => {
+    const s = newGame(1);
+    Object.assign(s.resources, { cristaux: 1e6, ecailles: 1e6, seve: 1e6 });
+    for (const t of ['forge', 'caserne', 'infirmerie'] as const) expect(isAvailable(s, t)).toBe(true);
+    expect(build(s, 0, 'mine')).toBe(false);
+    s.counters.hunts = 3;
+    expect(build(s, 0, 'mine')).toBe(true);
+    s.gauge = 50;
+    step(s, 0.1);
+    s.gauge = 0;
+    expect(isAvailable(s, 'berceuse')).toBe(true);
+    expect(isAvailable(s, 'observatoire')).toBe(false);
+  });
+
+  it('une partie en cours garde ses bâtiments déjà posés', () => {
+    const s = newGame(1);
+    Object.assign(s.resources, { cristaux: 1e6, ecailles: 1e6, seve: 1e6 });
+    s.tiles[0].building = { type: 'fontaine', level: 2 };
+    expect(build(s, 0, 'fontaine')).toBe(true);
+    demolish(s, 0);
+    expect(isAvailable(s, 'fontaine')).toBe(true);
   });
 });

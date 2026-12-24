@@ -1,11 +1,13 @@
 // Le temps qui passe : jeu actif, grand réveil et absence.
 import { balance, buildings, greeds, talents, world, zones, GRAFT_IDS, RESOURCE_IDS } from './data';
 import { stepHunt } from './combat';
+import { rememberUnlocks } from './village';
 import { creature, healRate, noResources, pick, random, harvestBonus, buildingTotal, talent } from './state';
 import type { GameEvent, GameState, OfflineReport } from './types';
 
 /** Détruit une partie du village, garde les héros et passe à la créature suivante. */
 export function awaken(state: GameState): void {
+  rememberUnlocks(state);
   const kept = balance.awakening.keptShare + talent(state, 'kept');
   state.talentPoints += talents.awakeningPoints;
   let lostLevels = 0;
@@ -66,6 +68,7 @@ export function step(state: GameState, dt: number, safe = false, combatOnly = fa
   const events: GameEvent[] = [];
   // Le pas supplémentaire du ×2 n'avance que le combat, pas le village.
   if (!combatOnly) {
+    rememberUnlocks(state);
     rest(state, dt);
     if (!safe) state.clock += dt;
   }

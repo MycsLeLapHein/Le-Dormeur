@@ -4,7 +4,7 @@ import {
   bestiaryStars, bondKey, buildingCost, buildingLevels, canPay, canSing, creature, dominantBuilding, dreamReady, harvesterBonus, heroLevel,
   heroStats, huntsBeforeDream, huntsBeforeWake, instantHealCost, isNight, lootMultiplier, lullabyCalm, nightChangeIn, overloaded,
   readyHeroes, summonCost, teamCount, teamSize, tileCost, type Pull,
-  buildingTotal, canLearn, fastUnlocked, demolishGain, harvestBonus, openQuests, questProgress,
+  buildingTotal, canLearn, fastUnlocked, isAvailable, demolishGain, harvestBonus, openQuests, questProgress,
 } from '../sim/game';
 import type { QuestDef } from '../sim/data';
 import { sound } from '../sound';
@@ -142,7 +142,11 @@ function villageView(s: GameState, ui: UiState): string {
     return head + button('unlock', `Démêler ce coin de pelage<small>${price(cost)}</small>`, { cls: 'wide', disabled: !canPay(s, cost) });
   }
   if (!tile.building) {
-    const choices = BUILDING_IDS.map((type) => {
+    // Les bâtiments disponibles d'abord, puis ceux à débloquer avec leur condition.
+    const choices = [...BUILDING_IDS].sort((a, b) => Number(isAvailable(s, b)) - Number(isAvailable(s, a))).map((type) => {
+      if (!isAvailable(s, type)) {
+        return button('', `<img src="${art[buildingArt(type, 1)]}" alt=""><span>🔒 ${buildings[type].name}<small>Se débloque ${buildings[type].unlock!.text}</small></span>`, { cls: 'card-build', disabled: true });
+      }
       const cost = buildingCost(type, 0);
       return button('build', `<img src="${art[buildingArt(type, 1)]}" alt=""><span>${buildings[type].name}<small>${buildings[type].effect}</small><small>${price(cost)}</small></span>`, { arg: type, cls: 'card-build', disabled: !canPay(s, cost) });
     }).join('');

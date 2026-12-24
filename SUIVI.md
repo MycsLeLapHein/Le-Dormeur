@@ -31,3 +31,6 @@
 - Publication à chaque mise à jour de `main` (branche créée à la demande de Mycs).
 - Talents : 1 point toutes les 8 chasses, 1 au premier boss de chaque zone, 2 par réveil, plus les objectifs.
 - Démolir rend la moitié des ressources dépensées ; déplacer est gratuit.
+- Bâtiments débloqués au fil du jeu : forge, caserne, infirmerie au départ ; mine, atelier, verger après 3, 5, 8 chasses ;
+  berceuse à 50 % de réveil ; lanterne et fontaine aux zones 2 et 3 ; observatoire après le premier réveil.
+  Un bâtiment posé ou débloqué le reste.

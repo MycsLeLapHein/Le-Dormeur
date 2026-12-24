@@ -34,6 +34,11 @@
       "cost": {
         "cristaux": 70,
         "seve": 30
+      },
+      "unlock": {
+        "stat": "gauge",
+        "goal": 50,
+        "text": "quand le réveil atteint 50 %"
       }
     },
     "observatoire": {
@@ -42,6 +47,11 @@
       "cost": {
         "cristaux": 90,
         "ecailles": 30
+      },
+      "unlock": {
+        "stat": "awakenings",
+        "goal": 1,
+        "text": "après le premier réveil"
       }
     },
     "mine": {
@@ -53,6 +63,11 @@
       },
       "produces": {
         "cristaux": 10
+      },
+      "unlock": {
+        "stat": "hunts",
+        "goal": 3,
+        "text": "après 3 chasses"
       }
     },
     "atelier": {
@@ -64,6 +79,11 @@
       },
       "produces": {
         "ecailles": 5
+      },
+      "unlock": {
+        "stat": "hunts",
+        "goal": 5,
+        "text": "après 5 chasses"
       }
     },
     "verger": {
@@ -75,6 +95,11 @@
       },
       "produces": {
         "seve": 4
+      },
+      "unlock": {
+        "stat": "hunts",
+        "goal": 8,
+        "text": "après 8 chasses"
       }
     },
     "fontaine": {
@@ -84,7 +109,12 @@
         "cristaux": 150,
         "seve": 60
       },
-      "stardustPerHour": 30
+      "stardustPerHour": 30,
+      "unlock": {
+        "stat": "bestZone",
+        "goal": 3,
+        "text": "en atteignant La Queue"
+      }
     },
     "lanterne": {
       "name": "Lanterne",
@@ -93,7 +123,12 @@
         "cristaux": 90,
         "ecailles": 30
       },
-      "harvestBonus": 0.03
+      "harvestBonus": 0.03,
+      "unlock": {
+        "stat": "bestZone",
+        "goal": 2,
+        "text": "en atteignant L’Échine"
+      }
     }
   },
   "maxLevel": 10,

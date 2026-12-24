@@ -1,4 +1,4 @@
-import { balance, buildingGrowth, buildings, demolishRefund, heroes, maxBuildingLevel, world, RESOURCE_IDS } from './data';
+import { balance, buildingGrowth, buildings, demolishRefund, heroes, maxBuildingLevel, world, BUILDING_IDS, RESOURCE_IDS } from './data';
 import { buildingLevels, canPay, heroStats, noResources, ownedHero, pay, talent, teamSize } from './state';
 import type { BuildingType, GameState, Resources } from './types';
 
@@ -21,12 +21,29 @@ export function unlockTile(state: GameState, index: number): boolean {
   return true;
 }
 
+export function isAvailable(state: GameState, type: BuildingType): boolean {
+  const rule = buildings[type].unlock;
+  if (!rule || state.unlocked?.includes(type) || state.tiles.some((t) => t.building?.type === type)) return true;
+  // Une partie qui a déjà connu un réveil a forcément vu la jauge au maximum.
+  if (rule.stat === 'gauge') return state.gauge >= rule.goal || state.awakenings > 0;
+  const values: Record<string, number> = { hunts: state.counters.hunts, bestZone: state.counters.bestZone, awakenings: state.awakenings };
+  return values[rule.stat] >= rule.goal;
+}
+
+/** Retient les bâtiments débloqués. */
+export function rememberUnlocks(state: GameState): void {
+  const known = state.unlocked ?? [];
+  const fresh = BUILDING_IDS.filter((type) => buildings[type].unlock && !known.includes(type) && isAvailable(state, type));
+  // Ajoutés à la fin : l'interface annonce les derniers arrivés.
+  if (fresh.length > 0 || !state.unlocked) state.unlocked = [...known, ...fresh];
+}
+
 /** Construit sur une case vide, ou améliore le bâtiment déjà présent. */
 export function build(state: GameState, index: number, type: BuildingType): boolean {
   const tile = state.tiles[index];
   if (!tile?.unlocked || (tile.building && tile.building.type !== type)) return false;
   const level = tile.building?.level ?? 0;
-  if (level >= maxBuildingLevel || !pay(state, buildingCost(type, level))) return false;
+  if (!isAvailable(state, type) || level >= maxBuildingLevel || !pay(state, buildingCost(type, level))) return false;
   tile.building = { type, level: level + 1 };
   recruit(state);
   return true;
@@ -56,6 +73,7 @@ export function demolishGain(state: GameState, index: number): Resources {
 export function demolish(state: GameState, index: number): boolean {
   const tile = state.tiles[index];
   if (!tile?.building) return false;
+  rememberUnlocks(state);
   const gain = demolishGain(state, index);
   for (const r of RESOURCE_IDS) state.resources[r] += gain[r];
   tile.building = null;

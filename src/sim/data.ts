@@ -43,6 +43,8 @@ export interface BuildingDef {
   healBonus?: number;
   harvestBonus?: number;
   stardustPerHour?: number;
+  /** Condition de déblocage ; absente, le bâtiment est disponible dès le départ. */
+  unlock?: { stat: string; goal: number; text: string };
   produces?: Partial<Resources>;
 }
 export interface TalentNode {

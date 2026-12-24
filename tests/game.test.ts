@@ -4,7 +4,10 @@ import { awaken, build, buildingCost, heroLevel, heroStats, instantHeal, newGame
 import { parseSave, serialize } from '../src/sim/save';
 import type { GameEvent, GameState, Greed } from '../src/sim/types';
 
-const rich = (s: GameState) => Object.assign(s.resources, { cristaux: 1e6, ecailles: 1e6, seve: 1e6 });
+const rich = (s: GameState) => {
+  Object.assign(s.resources, { cristaux: 1e6, ecailles: 1e6, seve: 1e6 });
+  s.unlocked = ['berceuse', 'observatoire', 'mine', 'atelier', 'verger', 'fontaine', 'lanterne'];
+};
 
 function hunt(s: GameState, greed: Greed = 'prudent'): GameEvent[] {
   s.greed = greed;

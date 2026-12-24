@@ -9,6 +9,8 @@ import type { GameEvent, GameState } from '../src/sim/types';
 
 const rich = (s: GameState) => {
   Object.assign(s.resources, { cristaux: 1e6, ecailles: 1e6, seve: 1e6 });
+  s.counters = { ...s.counters, hunts: 99, bestZone: 5 };
+  s.unlocked = ['berceuse', 'observatoire'];
   s.stardust = 1e6;
   return s;
 };

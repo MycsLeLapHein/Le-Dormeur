@@ -1,5 +1,5 @@
 import './style.css';
-import { balance } from './sim/data';
+import { balance, buildings } from './sim/data';
 import {
   addGraft, applyOffline, build, claim, craftGraft, demolish, learn, moveBuilding, resetTalents, instantHeal, isNight, newGame, removeGraft, sing, startDream, startHunt, summon, tick, toggleTeam, unlockTile,
 } from './sim/game';
@@ -192,6 +192,23 @@ const villageHandlers = {
   },
 };
 
+/** Annonce un bâtiment qui vient de se débloquer. */
+let known = { state, count: -1 };
+let toastTimer = 0;
+function announceUnlocks(): void {
+  const list = state.unlocked ?? [];
+  // Au chargement ou après un import, on n'annonce pas ce qui était déjà acquis.
+  if (known.state === state && known.count >= 0 && list.length > known.count) {
+    const names = list.slice(known.count - list.length).map((t) => buildings[t].name);
+    $('toast').textContent = `🏠 Nouveau bâtiment : ${names.join(', ')}`;
+    $('toast').hidden = false;
+    sound.play('unlock');
+    clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => ($('toast').hidden = true), 4000);
+  }
+  known = { state, count: list.length };
+}
+
 /** Sons et musique tirés de ce qui se passe dans la simulation. */
 let lastGauge = state.gauge;
 let lastBoss = 0;
@@ -264,6 +281,7 @@ async function main(): Promise<void> {
       sinceSave = 0;
     }
     soundtrack(events);
+    announceUnlocks();
     scene.render(state, events, dt, { village: ui.tab === 'village', selected: ui.tile });
     requestAnimationFrame(frame);
   };
