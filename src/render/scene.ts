@@ -190,12 +190,12 @@ export class Scene {
       const fighter = hunt?.fighters.find((f) => f.id === owned.id);
       let actor = this.heroes.get(owned.id);
       if (!actor) {
-        actor = this.actor(`hero-${owned.id}`, 40, 49);
+        actor = this.actor(`hero-${owned.id}`, 58, 71);
         this.heroes.set(owned.id, actor);
       }
       seen.add(owned.id);
-      actor.body.width = 40 * unit;
-      actor.body.height = 49 * unit;
+      actor.body.width = 58 * unit;
+      actor.body.height = 71 * unit;
       let x: number;
       let y: number;
       let down: boolean;
@@ -203,12 +203,12 @@ export class Scene {
         const role = heroDef(owned.id).role;
         const front = role === 'tank' ? 2 : role === 'attaquant' ? 1 : 0;
         const slot = hunt!.fighters.indexOf(fighter);
-        x = width * (0.1 + front * 0.13) + (slot > 2 ? width * 0.065 : 0) - (retreating(fighter) ? width * 0.05 : 0);
-        y = ground + ((slot % 3) - 1) * 26 * unit;
+        x = width * (0.1 + front * 0.155) + (slot > 2 ? width * 0.075 : 0) - (retreating(fighter) ? width * 0.05 : 0);
+        y = ground + 16 * unit + ((slot % 3) - 1) * 36 * unit;
         down = fighter.hp <= 0 || fighter.asleep > 0;
         this.bar(actor, fighter.hp / fighter.maxHp, 0x5be09a);
       } else {
-        x = width * (0.5 + (index - (shown.length - 1) / 2) * 0.12);
+        x = width * (0.5 + (index - (shown.length - 1) / 2) * 0.155);
         y = ground + 14 * unit + Math.sin(this.time * 2 + index) * 2;
         down = owned.hp < balance.hunt.minHpToJoin;
         if (owned.hp < 1) this.bar(actor, owned.hp, 0x5be09a);
