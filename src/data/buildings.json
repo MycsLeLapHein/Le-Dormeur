@@ -12,7 +12,7 @@
     },
     "caserne": {
       "name": "Caserne",
-      "effect": "+1 niveau de héros (5e héros au niv. 2, 6e au niv. 4)",
+      "effect": "+1 niveau des fées (5e fée au niv. 2, 6e au niv. 4)",
       "cost": {
         "cristaux": 80,
         "seve": 10
