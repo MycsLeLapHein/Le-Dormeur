@@ -5,3 +5,4 @@ export * from './heroes';
 export * from './dreams';
 export * from './combat';
 export * from './time';
+export * from './progress';

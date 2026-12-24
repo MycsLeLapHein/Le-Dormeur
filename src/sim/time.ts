@@ -1,12 +1,13 @@
 // Le temps qui passe : jeu actif, grand réveil et absence.
-import { balance, greeds, world, zones, GRAFT_IDS, RESOURCE_IDS } from './data';
+import { balance, buildings, greeds, talents, world, zones, GRAFT_IDS, RESOURCE_IDS } from './data';
 import { stepHunt } from './combat';
-import { creature, healRate, noResources, pick, random, harvestBonus } from './state';
+import { creature, healRate, noResources, pick, random, harvestBonus, buildingTotal, talent } from './state';
 import type { GameEvent, GameState, OfflineReport } from './types';
 
 /** Détruit une partie du village, garde les héros et passe à la créature suivante. */
 export function awaken(state: GameState): void {
-  const kept = balance.awakening.keptShare;
+  const kept = balance.awakening.keptShare + talent(state, 'kept');
+  state.talentPoints += talents.awakeningPoints;
   let lostLevels = 0;
   let lostBuildings = 0;
   for (const tile of state.tiles) {
@@ -37,11 +38,27 @@ export function awaken(state: GameState): void {
   state.awakening = { lostLevels, lostBuildings, lostResources, stardust: world.rewards.awakeningStardust };
 }
 
+/** Les bâtiments de production travaillent tout seuls. */
+function produce(state: GameState, seconds: number): void {
+  const bonus = harvestBonus(state);
+  for (const r of RESOURCE_IDS) {
+    state.produced[r] += (buildingTotal(state, (t) => buildings[t].produces?.[r] ?? 0) * bonus * seconds) / 60;
+    const whole = Math.floor(state.produced[r] + 1e-9);
+    state.resources[r] += whole;
+    state.produced[r] -= whole;
+  }
+  state.produced.stardust += (buildingTotal(state, (t) => buildings[t].stardustPerHour ?? 0) * seconds) / 3600;
+  const dust = Math.floor(state.produced.stardust + 1e-9);
+  state.stardust += dust;
+  state.produced.stardust -= dust;
+}
+
 /** Héros restés au village : ils se soignent. */
 function rest(state: GameState, seconds: number): void {
   const away = new Set(state.hunt?.fighters.map((f) => f.id));
   for (const h of state.heroes) if (!away.has(h.id)) h.hp = Math.min(1, h.hp + healRate(state) * seconds);
   state.lullabyCooldown = Math.max(0, state.lullabyCooldown - seconds);
+  produce(state, seconds);
 }
 
 /** `safe` : en l'absence du joueur, la jauge ne dépasse pas le plafond et la bête ne se réveille pas. */
@@ -51,11 +68,11 @@ export function step(state: GameState, dt: number, safe = false): GameEvent[] {
   if (!safe) state.clock += dt;
   const hunt = state.hunt;
   if (!hunt) {
-    state.gauge = Math.max(0, state.gauge - balance.gauge.decayPerSecond * creature(state).decay * dt);
+    state.gauge = Math.max(0, state.gauge - balance.gauge.decayPerSecond * creature(state).decay * (1 + talent(state, 'decay')) * dt);
     return events;
   }
   const points = hunt.dream ? world.dreams.gauge : greeds[hunt.greed].gauge;
-  const next = state.gauge + (points * creature(state).gauge * dt) / balance.hunt.duration;
+  const next = state.gauge + (points * creature(state).gauge * (1 - talent(state, 'calm')) * dt) / balance.hunt.duration;
   state.gauge = safe ? Math.max(state.gauge, Math.min(world.offline.gaugeCap, next)) : next;
   if (!safe && state.gauge >= balance.gauge.max - 1e-6) {
     awaken(state);
@@ -83,7 +100,7 @@ export function applyOffline(state: GameState, seconds: number): OfflineReport |
     state.report = null;
   }
   const hours = counted / 3600;
-  const mult = zones[state.zone].loot * harvestBonus(state) * hours;
+  const mult = zones[state.zone].loot * harvestBonus(state) * (1 + talent(state, 'offline')) * hours;
   for (const r of RESOURCE_IDS) state.resources[r] += Math.round(offline.perHour[r] * mult);
   state.stardust += Math.floor(offline.stardustPerHour * hours);
 

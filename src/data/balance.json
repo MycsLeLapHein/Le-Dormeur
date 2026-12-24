@@ -48,11 +48,11 @@
     "statPerLevel": 0.08
   },
   "tiles": {
-    "total": 8,
+    "total": 16,
     "start": 3,
     "cost": {
       "cristaux": 60
     },
-    "costGrowth": 1.6
+    "costGrowth": 1.4
   }
 }

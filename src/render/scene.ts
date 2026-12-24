@@ -3,7 +3,8 @@ import { Application, Assets, Container, Graphics, Sprite, Text, type Texture } 
 import { balance, heroDef } from '../sim/data';
 import { creature, retreating } from '../sim/game';
 import type { GameEvent, GameState } from '../sim/types';
-import { art } from './art';
+import { art, buildingArt } from './art';
+import { VillageView, type VillageHandlers } from './village';
 
 interface Actor {
   root: Container;
@@ -34,6 +35,14 @@ export class Scene {
   private floating: Floating[] = [];
   private time = 0;
 
+  private village2!: VillageView;
+  /** Appui sur un bâtiment de l'écran principal. */
+  onOpenVillage = (): void => {};
+
+  setHandlers(handlers: VillageHandlers): void {
+    this.village2.handlers = handlers;
+  }
+
   async init(host: HTMLElement): Promise<void> {
     await this.app.init({ resizeTo: host, backgroundAlpha: 0, antialias: true, resolution: Math.min(devicePixelRatio, 2), autoDensity: true, autoStart: false });
     host.prepend(this.app.canvas);
@@ -55,6 +64,12 @@ export class Scene {
     this.actorLayer.sortableChildren = true;
     this.world.addChild(this.beast, this.eyesClosed, this.eyesOpen, this.village, this.actorLayer, this.fxLayer);
     this.app.stage.addChild(this.world);
+    this.village2 = new VillageView(this.textures);
+    this.village2.root.visible = false;
+    this.app.stage.addChild(this.village2.root);
+    this.village.eventMode = 'static';
+    this.village.cursor = 'pointer';
+    this.village.on('pointertap', () => this.onOpenVillage());
   }
 
   private sprite(name: string, ax: number, ay: number): Sprite {
@@ -94,30 +109,21 @@ export class Scene {
     if (key === this.villageKey) return;
     this.villageKey = key;
     for (const child of this.village.removeChildren()) child.destroy({ children: true });
-    const size = Math.min(width / 7, height * 0.11);
-    state.tiles.forEach((tile, i) => {
-      if (!tile.unlocked) return;
-      const col = i % 4;
-      const x = width * (0.2 + col * 0.2);
-      const y = height * (i < 4 ? 0.6 : 0.71) + Math.abs(col - 1.5) * size * 0.18;
-      const slot = new Container();
-      slot.position.set(x, y);
-      const plot = new Graphics().ellipse(0, 0, size * 0.55, size * 0.14).fill({ color: 0x150e33, alpha: 0.35 });
-      if (!tile.building) plot.stroke({ color: 0xcbbcff, width: 1.5, alpha: 0.6 });
-      slot.addChild(plot);
-      if (tile.building) {
-        const sprite = this.sprite(`building-${tile.building.type}`, 0.5, 0.93);
-        sprite.width = sprite.height = size * (1 + Math.min(tile.building.level, 6) * 0.04);
-        const label = new Text({ text: String(tile.building.level), style: { fontSize: 12, fontWeight: 'bold', fill: 0xffffff, stroke: { color: 0x150e33, width: 3 } } });
-        label.anchor.set(0.5);
-        label.position.set(size * 0.42, -size * 0.12);
-        slot.addChild(sprite, label);
-      }
-      this.village.addChild(slot);
-    });
+    const size = Math.min(width / 9, height * 0.09);
+    // Aperçu du village sur le dos de la bête : seuls les bâtiments sont montrés.
+    state.tiles
+      .flatMap((t) => (t.building ? [t.building] : []))
+      .slice(0, 12)
+      .forEach((building, i) => {
+        const col = i % 6;
+        const sprite = this.sprite(buildingArt(building.type, building.level), 0.5, 0.93);
+        sprite.width = sprite.height = size * (1 + Math.min(building.level, 6) * 0.04);
+        sprite.position.set(width * (0.17 + col * 0.132), height * (i < 6 ? 0.6 : 0.7) + Math.abs(col - 2.5) * size * 0.14);
+        this.village.addChild(sprite);
+      });
   }
 
-  render(state: GameState, events: GameEvent[], dt: number): void {
+  render(state: GameState, events: GameEvent[], dt: number, view: { village: boolean; selected: number }): void {
     this.time += dt;
     const { width, height } = this.app.screen;
     const t = this.time;
@@ -150,6 +156,12 @@ export class Scene {
     const shake = state.gauge >= quake ? 3.5 : state.gauge >= shiver && Math.sin(t * 1.7) > 0.5 ? 1.5 : 0;
     this.world.position.set(Math.sin(t * 47) * shake, Math.cos(t * 53) * shake * 0.6);
 
+    this.village2.root.visible = view.village;
+    this.world.visible = !view.village;
+    if (view.village) {
+      this.village2.root.position.copyFrom(this.world.position);
+      this.village2.update(state, view.selected, width, height);
+    }
     this.buildVillage(state, width, height);
     this.village.y = -breath * 3;
     this.renderActors(state, events, dt, width, height);
@@ -220,7 +232,8 @@ export class Scene {
       const big = e.type === 'boss' || e.type.startsWith('reve-');
       const size = (big ? (e.type === 'boss' ? 80 : 100) : 40) * unit;
       if (!actor) {
-        actor = this.actor(`enemy-${e.type}`, size, size);
+        const zoneArt = e.type === 'boss' ? `enemy-boss-${hunt.zone + 1}` : `enemy-${e.type}`;
+        actor = this.actor(this.textures[zoneArt] ? zoneArt : `enemy-${e.type}`, size, size);
         actor.root.position.set(width + size, ground);
         this.foes.set(e.uid, actor);
       }

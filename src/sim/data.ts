@@ -6,6 +6,8 @@ import resourcesJson from '../data/resources.json';
 import gachaJson from '../data/gacha.json';
 import traitsJson from '../data/traits.json';
 import worldJson from '../data/world.json';
+import talentsJson from '../data/talents.json';
+import questsJson from '../data/quests.json';
 import type { BuildingType, GraftType, Greed, Rarity, Resource, Resources, Temperament } from './types';
 
 export interface HeroDef {
@@ -29,6 +31,7 @@ export interface EnemyDef {
   dmg: number;
   loot: Partial<Resources>;
   ability?: string;
+  speed?: number;
   desc?: string;
 }
 export interface BuildingDef {
@@ -38,12 +41,40 @@ export interface BuildingDef {
   attackBonus?: number;
   heroLevels?: number;
   healBonus?: number;
+  harvestBonus?: number;
+  stardustPerHour?: number;
+  produces?: Partial<Resources>;
+}
+export interface TalentNode {
+  id: string;
+  name: string;
+  effect: string;
+  requires: string | null;
+  bonus: Partial<Record<string, number>>;
+}
+export interface QuestDef {
+  id: string;
+  text: string;
+  stat: string;
+  goal: number;
+  reward: Partial<Resources> & { stardust?: number; talent?: number };
 }
 
 export const balance = balanceJson;
 export const gacha = gachaJson;
 export const traits = traitsJson;
 export const world = worldJson;
+export const talents = talentsJson as unknown as {
+  maxRank: number;
+  huntsPerPoint: number;
+  awakeningPoints: number;
+  firstBossPoints: number;
+  branches: { id: string; name: string; nodes: TalentNode[] }[];
+};
+export const talentNodes = talents.branches.flatMap((b) => b.nodes);
+export const quests = questsJson as QuestDef[];
+export const maxBuildingLevel = buildingsJson.maxLevel;
+export const demolishRefund = buildingsJson.demolishRefund;
 export const greeds = balanceJson.greed as Record<Greed, { name: string; harvest: number; gauge: number; enemyPower: number }>;
 export const heroes = heroesJson as HeroDef[];
 export const enemies = enemiesJson.types as Record<string, EnemyDef>;

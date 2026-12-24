@@ -1,20 +1,26 @@
 // Les écrans du panneau du bas et les fenêtres, en HTML. Aucune règle de jeu ici.
-import { balance, buildings, enemies, gacha, greeds, heroDef, heroes, traits, world, zones, BUILDING_IDS, GRAFT_IDS, RARITY_IDS, RESOURCE_IDS, resources } from '../sim/data';
+import { balance, buildings, enemies, gacha, greeds, heroDef, heroes, maxBuildingLevel, talents, traits, world, zones, BUILDING_IDS, GRAFT_IDS, RARITY_IDS, RESOURCE_IDS, resources } from '../sim/data';
 import {
   bestiaryStars, bondKey, buildingCost, buildingLevels, canPay, canSing, creature, dominantBuilding, dreamReady, harvesterBonus, heroLevel,
   heroStats, huntsBeforeDream, huntsBeforeWake, instantHealCost, isNight, lootMultiplier, lullabyCalm, nightChangeIn, overloaded,
   readyHeroes, summonCost, teamCount, teamSize, tileCost, type Pull,
+  buildingTotal, canLearn, demolishGain, harvestBonus, openQuests, questProgress,
 } from '../sim/game';
+import type { QuestDef } from '../sim/data';
+import { sound } from '../sound';
 import type { GameState, GraftType, Greed, OwnedHero, Resources } from '../sim/types';
-import { art } from '../render/art';
+import { art, buildingArt } from '../render/art';
 
-export type Tab = 'chasse' | 'village' | 'equipe' | 'capsules' | 'plus';
+export type Tab = 'chasse' | 'village' | 'equipe' | 'talents' | 'capsules' | 'plus';
 export interface UiState {
   tab: Tab;
   tile: number;
   hero: string;
   pulls: Pull[];
   confirmReset: boolean;
+  /** Case dont le bâtiment attend une destination. */
+  moving: number | null;
+  confirmDemolish: boolean;
   message: string;
 }
 
@@ -52,10 +58,10 @@ export function bannerText(s: GameState): string {
 }
 
 function hint(s: GameState): string {
-  if (s.hunt) return 'Vos héros se battent seuls. La jauge monte tant que le combat dure.';
-  if (readyHeroes(s).length === 0) return 'Votre équipe est blessée : attendez, soignez-la ou changez de héros (onglet Équipe).';
+  if (s.hunt) return 'Vos fées se battent seules. La jauge monte tant que le combat dure.';
+  if (readyHeroes(s).length === 0) return 'Votre équipe est blessée : attendez, soignez-la ou changez de fées (onglet Fées).';
   if (dreamReady(s)) return 'La bête rêve ! Affrontez son rêve pour des récompenses rares.';
-  if (s.stardust >= summonCost(1)) return 'Vous avez de la poussière d’étoiles : ouvrez une capsule.';
+  if (s.stardust >= summonCost(1)) return 'Vous avez de la poussière d’étoiles : semez un grain (onglet Invoquer).';
   const canBuild = s.tiles.some(
     (t) => t.unlocked && (t.building ? canPay(s, buildingCost(t.building.type, t.building.level)) : canPay(s, buildingCost('forge', 0)) || canPay(s, buildingCost('infirmerie', 0))),
   );
@@ -69,7 +75,7 @@ function reportView(s: GameState): string {
   const title = {
     victoire: '🏆 Boss vaincu !',
     retour: '🎒 Retour de chasse',
-    defaite: '💫 Héros assommés (moitié du butin)',
+    defaite: '💫 Fées assommées (moitié du butin)',
     reve: '🌠 Rêve dissipé !',
     'reve-rate': '😵 Le rêve a résisté. Vous pourrez réessayer.',
   }[r.outcome];
@@ -118,36 +124,60 @@ function huntView(s: GameState): string {
     const wait = s.lullabyCooldown > 0 ? ` (${Math.ceil(s.lullabyCooldown)} s)` : '';
     extras += button('sing', `🎵 Berceuse : réveil −${lullabyCalm(s)}${wait}<small>${resources.seve.icon} ${world.lullaby.seve}</small>`, { cls: 'wide', disabled: !canSing(s) });
   }
-  return `<p class="hint">${hint(s)}</p><div class="row">${buttons}</div>${go}<div class="gap"></div>${reportView(s)}${extras}${zoneRow}${forecast(s)}`;
+  const next = openQuests(s)[0];
+  return `<p class="hint">${hint(s)}</p><div class="row">${buttons}</div>${go}<div class="gap"></div>${reportView(s)}${next ? questRow(s, next) : ''}${extras}${zoneRow}${forecast(s)}`;
 }
 
 function villageView(s: GameState, ui: UiState): string {
-  const tiles = s.tiles
-    .map((t, i) => {
-      const on = ui.tile === i ? ' on' : '';
-      const label = !t.unlocked ? '🔒' : t.building ? `${buildings[t.building.type].name}<small>niv. ${t.building.level}</small>` : '＋<small>libre</small>';
-      return button('tile', label, { arg: String(i), cls: `${t.unlocked ? '' : 'locked'}${on}` });
-    })
-    .join('');
   const tile = s.tiles[ui.tile];
-  let actions: string;
+  const production = RESOURCE_IDS.map((r) => ({ r, n: buildingTotal(s, (t) => buildings[t].produces?.[r] ?? 0) * harvestBonus(s) })).filter((p) => p.n > 0);
+  const dust = buildingTotal(s, (t) => buildings[t].stardustPerHour ?? 0);
+  const made = [...production.map((p) => `${resources[p.r].icon} ${p.n.toLocaleString('fr-FR', { maximumFractionDigits: 1 })}/min`), ...(dust ? [`✨ ${dust}/h`] : [])].join('  ');
+  const head = `<p class="hint">${ui.moving !== null ? 'Touchez la case d’arrivée.' : 'Touchez une case. Glissez un bâtiment pour le déplacer.'}${made ? `<br>Production : ${made}` : ''}</p>`;
   if (!tile.unlocked) {
     const cost = tileCost(s);
-    actions = button('unlock', `Défricher cette case<small>${price(cost)}</small>`, { cls: 'wide', disabled: !canPay(s, cost) });
-  } else {
-    const types = tile.building ? [tile.building.type] : BUILDING_IDS;
-    actions = types
-      .map((type) => {
-        const level = tile.building?.level ?? 0;
-        const cost = buildingCost(type, level);
-        const verb = level ? `Améliorer (niv. ${level + 1})` : 'Construire';
-        return button('build', `${verb} : ${buildings[type].name} — ${price(cost)}<small>${buildings[type].effect}</small>`, { arg: type, cls: 'wide', disabled: !canPay(s, cost) });
-      })
-      .join('');
+    return head + button('unlock', `Démêler ce coin de pelage<small>${price(cost)}</small>`, { cls: 'wide', disabled: !canPay(s, cost) });
   }
-  const dominant = dominantBuilding(s);
-  const dream = dominant ? `<p class="hint">Le bâtiment dominant (${buildings[dominant].name}) décide du boss rêvé.</p>` : '';
-  return `<div class="tiles">${tiles}</div>${actions}${dream}`;
+  if (!tile.building) {
+    const choices = BUILDING_IDS.map((type) => {
+      const cost = buildingCost(type, 0);
+      return button('build', `<img src="${art[buildingArt(type, 1)]}" alt=""><span>${buildings[type].name}<small>${buildings[type].effect}</small><small>${price(cost)}</small></span>`, { arg: type, cls: 'card-build', disabled: !canPay(s, cost) });
+    }).join('');
+    return head + choices;
+  }
+  const { type, level } = tile.building;
+  const def = buildings[type];
+  const cost = buildingCost(type, level);
+  const upgrade =
+    level >= maxBuildingLevel
+      ? button('', 'Niveau maximum atteint', { cls: 'wide', disabled: true })
+      : button('build', `Améliorer au niveau ${level + 1} — ${price(cost)}<small>${def.effect} de plus</small>`, { arg: type, cls: 'wide', disabled: !canPay(s, cost) });
+  const move = button('moving', ui.moving !== null ? 'Annuler' : '✋ Déplacer');
+  const remove = button('demolish', ui.confirmDemolish ? `Confirmer<small>rend ${price(demolishGain(s, ui.tile))}</small>` : '🧹 Démolir');
+  return `${head}<div class="entry"><img src="${art[buildingArt(type, level)]}" alt=""><span>${def.name} <b>niv. ${level}</b><small>${def.effect} par niveau</small></span></div>${upgrade}<div class="row">${move}${remove}</div>`;
+}
+
+function talentView(s: GameState): string {
+  const branches = talents.branches
+    .map((b) => {
+      const nodes = b.nodes
+        .map((n) => {
+          const rank = s.talents[n.id] ?? 0;
+          const locked = n.requires && !(s.talents[n.requires] ?? 0);
+          return button('learn', `${locked ? '🔒 ' : ''}${n.name}<small>${n.effect}</small><b>${'●'.repeat(rank)}${'○'.repeat(talents.maxRank - rank)}</b>`, { arg: n.id, cls: `node${rank ? ' on' : ''}`, disabled: !canLearn(s, n) });
+        })
+        .join('');
+      return `<div class="branch"><h3>${b.name}</h3>${nodes}</div>`;
+    })
+    .join('');
+  return `<p class="hint">🌳 Points de talent : <b>${s.talentPoints}</b>. Un point toutes les ${talents.huntsPerPoint} chasses, au premier boss de chaque zone, aux réveils et par les objectifs.</p><div class="branches">${branches}</div>${button('respec', 'Reprendre tous les points', { cls: 'wide', disabled: !!s.hunt || Object.keys(s.talents).length === 0 })}`;
+}
+
+function questRow(s: GameState, q: QuestDef): string {
+  const n = questProgress(s, q);
+  const reward = [price(q.reward), q.reward.stardust ? `✨ ${q.reward.stardust}` : '', q.reward.talent ? `🌳 ${q.reward.talent}` : ''].filter(Boolean).join('  ');
+  const done = n >= q.goal;
+  return button('claim', `${done ? '🎁 ' : '🎯 '}${q.text} (${n}/${q.goal})<small>${done ? 'Toucher pour recevoir : ' : 'Récompense : '}${reward}</small>`, { arg: q.id, cls: `wide quest${done ? ' done' : ''}`, disabled: !done });
 }
 
 function heroDetail(s: GameState, h: OwnedHero): string {
@@ -166,7 +196,7 @@ function heroDetail(s: GameState, h: OwnedHero): string {
     .filter((o) => o.id !== h.id && (s.bonds[bondKey(h.id, o.id)] ?? 0) >= traits.bond.hunts)
     .map((o) => heroDef(o.id).name);
   return `<div class="detail"><p class="hint"><b>${temper.name}</b> : ${temper.effect}.<br>Sort : ${def.spell.name}. ${friends.length ? `Duos : ${friends.join(', ')}.` : `Un duo naît après ${traits.bond.hunts} chasses ensemble.`}</p>
-${slots ? `<div class="row wrap">${slots}</div>` : ''}<p class="hint">Greffes : ${h.grafts.length}/${traits.overload.stable} sans risque. ${overloaded(h.grafts) ? '⚠️ Surcharge : incontrôlable au combat !' : 'La 3e rend le héros incontrôlable.'}</p><div class="row">${add}</div></div>`;
+${slots ? `<div class="row wrap">${slots}</div>` : ''}<p class="hint">Greffes : ${h.grafts.length}/${traits.overload.stable} sans risque. ${overloaded(h.grafts) ? '⚠️ Surcharge : incontrôlable au combat !' : 'La 3e rend la fée incontrôlable.'}</p><div class="row">${add}</div></div>`;
 }
 
 function teamView(s: GameState, ui: UiState): string {
@@ -187,7 +217,7 @@ function teamView(s: GameState, ui: UiState): string {
   const cost = instantHealCost(s);
   const heal = button('heal', `Soigner tout le monde — ${resources.seve.icon} ${cost}`, { cls: 'wide', disabled: !!s.hunt || cost === 0 || s.resources.seve < cost });
   const craft = GRAFT_IDS.map((g) => button('craft', `${GRAFT_ICONS[g]} ${traits.grafts[g].name}<small>🔮 ${traits.graftPearls}</small>`, { arg: g, disabled: s.pearls < traits.graftPearls })).join('');
-  return `<p class="hint">Équipe ${teamCount(s)}/${teamSize(s)} · touchez un héros pour ses greffes.</p>${heal}${list}<p class="hint">Fabriquer une greffe avec des perles de rêve :</p><div class="row">${craft}</div>`;
+  return `<p class="hint">Équipe ${teamCount(s)}/${teamSize(s)} · touchez une fée pour ses greffes.</p>${heal}${list}<p class="hint">Fabriquer une greffe avec des perles de rêve :</p><div class="row">${craft}</div>`;
 }
 
 function capsuleView(s: GameState): string {
@@ -195,9 +225,9 @@ function capsuleView(s: GameState): string {
     const names = heroes.filter((h) => h.gacha && h.rarity === r).map((h) => h.name).join(', ');
     return `<tr><th class="${r}">${gacha.rarities[r].name}</th><td>${percent(gacha.rarities[r].rate)}</td><td>${names}</td></tr>`;
   }).join('');
-  const one = button('summon', `Ouvrir 1 capsule<small>✨ ${summonCost(1)}</small>`, { arg: '1', disabled: s.stardust < summonCost(1) });
-  const ten = button('summon', `Ouvrir 10<small>✨ ${summonCost(10)}</small>`, { arg: '10', disabled: s.stardust < summonCost(10) });
-  return `<p class="hint">☄️ Capsules météorites. La poussière d’étoiles se gagne en jouant (boss, rêves, réveils, absence). Aucun argent réel.</p><div class="row">${one}${ten}</div>
+  const one = button('summon', `Semer 1 grain<small>✨ ${summonCost(1)}</small>`, { arg: '1', disabled: s.stardust < summonCost(1) });
+  const ten = button('summon', `Semer 10 grains<small>✨ ${summonCost(10)}</small>`, { arg: '10', disabled: s.stardust < summonCost(10) });
+  return `<p class="hint">✨ Semez un grain de poussière d’étoiles dans les poils de la bête : une fée en éclot. La poussière se gagne en jouant. Aucun argent réel.</p><div class="row">${one}${ten}</div>
 <p class="hint">Garanti : Rare ou mieux dans ${gacha.pity.rare - s.pity.rare} tirage(s), Épique ou mieux dans ${gacha.pity.epique - s.pity.epique}.<br>Un doublon donne une étoile (+${percent(gacha.statPerStar)}).</p><table class="rates">${rates}</table>`;
 }
 
@@ -208,14 +238,16 @@ function moreView(s: GameState, ui: UiState): string {
     .map(([type, n]) => {
       const done = world.bestiary.milestones.filter((m) => n >= m).length;
       const next = world.bestiary.milestones[done];
-      const name = type === 'boss' ? 'Boss de zone' : enemies[type].name;
-      return `<div class="entry"><img src="${art[`enemy-${type}`]}" alt=""><span>${name}<small>${n} vaincu(s)${next ? ` · palier à ${next}` : ''}</small></span><b>${'★'.repeat(done)}</b></div>`;
+      const name = enemies[type].name;
+      return `<div class="entry"><img src="${art[type === 'boss' ? 'enemy-boss-1' : `enemy-${type}`]}" alt=""><span>${name}<small>${n} vaincu(s)${next ? ` · palier à ${next}` : ''}</small></span><b>${'★'.repeat(done)}</b></div>`;
     })
     .join('');
   const creatures = world.creatures
     .map((c) => (s.creaturesSeen.includes(c.id) ? `<div class="entry"><span>${c.name}${c.id === here.id ? ' (sous vos pieds)' : ''}<small>${c.rule}</small></span></div>` : '<div class="entry"><span>??? <small>À découvrir au prochain réveil.</small></span></div>'))
     .join('');
-  return `<p class="hint">📖 Bestiaire : chaque étoile donne +${percent(world.bestiary.harvestPerStar)} de récolte (total +${percent(bestiaryStars(s) * world.bestiary.harvestPerStar)}).</p>${creatures}${foes}
+  const goals = openQuests(s).map((q) => questRow(s, q)).join('');
+  const mute = sound.available ? button('mute', sound.isMuted() ? '🔇 Son coupé' : '🔊 Son activé', { cls: 'wide' }) : '';
+  return `${mute}<p class="hint">🎯 Objectifs (${s.claimed.length} accomplis)</p>${goals}<p class="hint">📖 Bestiaire : chaque étoile donne +${percent(world.bestiary.harvestPerStar)} de récolte (total +${percent(bestiaryStars(s) * world.bestiary.harvestPerStar)}).</p>${creatures}${foes}
 <p class="hint">💾 La partie est enregistrée automatiquement sur cet appareil.</p>
 <div class="row">${button('export', 'Exporter (fichier)')}${button('copy', 'Copier le texte')}</div>
 <div class="row">${button('pick', 'Importer un fichier')}${button('paste', 'Importer le texte collé')}</div>
@@ -226,13 +258,13 @@ ${button('reset', ui.confirmReset ? 'Toucher encore pour tout effacer' : 'Nouvel
 
 export function panelView(s: GameState, ui: UiState): string {
   // Chaque onglet a son propre conteneur pour ne pas mélanger les éléments entre écrans.
-  const views = { chasse: () => huntView(s), village: () => villageView(s, ui), equipe: () => teamView(s, ui), capsules: () => capsuleView(s), plus: () => moreView(s, ui) };
+  const views = { chasse: () => huntView(s), village: () => villageView(s, ui), equipe: () => teamView(s, ui), talents: () => talentView(s), capsules: () => capsuleView(s), plus: () => moreView(s, ui) };
   return `<div data-tab="${ui.tab}">${views[ui.tab]()}</div>`;
 }
 
 export function tabsView(s: GameState, ui: UiState): string {
-  const tabs: [Tab, string][] = [['chasse', '⚔️<small>Chasse</small>'], ['village', '🏠<small>Village</small>'], ['equipe', '🧑‍🤝‍🧑<small>Équipe</small>'], ['capsules', '☄️<small>Capsules</small>'], ['plus', '📖<small>Plus</small>']];
-  return tabs.map(([id, label]) => button('tab', label, { arg: id, cls: `${ui.tab === id ? 'on' : ''}${id === 'capsules' && s.stardust >= summonCost(1) ? ' dot' : ''}` })).join('');
+  const tabs: [Tab, string][] = [['chasse', '⚔️<small>Chasse</small>'], ['village', '🏠<small>Village</small>'], ['equipe', '🧚<small>Fées</small>'], ['talents', '🌳<small>Talents</small>'], ['capsules', '✨<small>Invoquer</small>'], ['plus', '📖<small>Plus</small>']];
+  return tabs.map(([id, label]) => button('tab', label, { arg: id, cls: `${ui.tab === id ? 'on' : ''}${(id === 'capsules' && s.stardust >= summonCost(1)) || (id === 'talents' && s.talentPoints > 0) ? ' dot' : ''}` })).join('');
 }
 
 /** Fenêtre à afficher par-dessus le jeu, ou chaîne vide. */
@@ -243,7 +275,7 @@ export function modalView(s: GameState, ui: UiState): string {
     const c = creature(s);
     return `<div class="card"><h2>🌌 La bête s’est réveillée !</h2>
 <p>Le village a tremblé : ${a.lostLevels} niveau(x) perdus, dont ${a.lostBuildings} bâtiment(s) détruit(s).<br>Ressources emportées : ${lost}</p>
-<p>Vos héros sont sains et saufs. Vous repartez sur <b>${c.name}</b>. ${c.rule}</p>
+<p>Vos fées sont saines et sauves. Vous repartez sur <b>${c.name}</b>. ${c.rule}</p>
 <p>Bonus permanent : <b>récolte +${percent(s.awakenings * balance.awakening.harvestBonus)}</b> · ✨ +${a.stardust}<br>Parasites : +${percent(s.awakenings * balance.awakening.enemyHpBonus)} de vie</p>
 ${button('close', 'Reconstruire', { cls: 'go' })}</div>`;
   }
@@ -254,10 +286,11 @@ ${button('close', 'Reconstruire', { cls: 'go' })}</div>`;
 <p>${o.events.join('<br>')}</p>${button('close', 'Super', { cls: 'go' })}</div>`;
   }
   if (ui.pulls.length) {
+    const best = [...RARITY_IDS].reverse().find((r) => ui.pulls.some((p) => p.rarity === r))!;
     const cards = ui.pulls
-      .map((p) => `<div class="pull ${p.rarity}"><img src="${art[`hero-${p.id}`]}" alt=""><b>${heroDef(p.id).name}</b><small>${gacha.rarities[p.rarity].name}</small><small>${{ nouveau: 'Nouveau !', 'étoile': '+1 ★', 'poussière': `✨ +${gacha.refund}` }[p.result]}</small></div>`)
+      .map((p, i) => `<div class="pull ${p.rarity}" style="animation-delay:${1.5 + i * 0.12}s"><img src="${art[`hero-${p.id}`]}" alt=""><b>${heroDef(p.id).name}</b><small>${gacha.rarities[p.rarity].name}</small><small>${{ nouveau: 'Nouvelle !', 'étoile': '+1 ★', 'poussière': `✨ +${gacha.refund}` }[p.result]}</small></div>`)
       .join('');
-    return `<div class="card"><h2>☄️ Capsules ouvertes</h2><div class="pulls">${cards}</div>${button('close', 'Continuer', { cls: 'go' })}</div>`;
+    return `<div class="card summon" style="background-image:url('${art['village-fond']}')"><div class="sky ${best}"><img class="speck" src="${art.grain}" alt=""><i class="burst"></i></div><div class="pulls">${cards}</div>${button('close', 'Continuer', { cls: 'go' })}</div>`;
   }
   return '';
 }

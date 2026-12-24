@@ -74,3 +74,25 @@ textarea { width: 100%; height: 56px; border-radius: 10px; border: 0; background
 .pull img { width: 36px; height: 44px; }
 .pull b, .pull small { display: block; }
 #app.night #stage { box-shadow: inset 0 0 60px 10px #3b2a9a; }
+#tabs button small { white-space: nowrap; }
+.card-build { display: flex; align-items: center; gap: 10px; width: 100%; margin-bottom: 6px; text-align: left; }
+.card-build img { width: 46px; height: 46px; }
+.quest.done { background: #2f8f6b; }
+.branches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+.branch h3 { font-size: 13px; text-align: center; margin-bottom: 6px; }
+.node { width: 100%; margin-bottom: 6px; font-size: 12px; padding: 6px 3px; }
+.node small { font-size: 11px; }
+.node b { display: block; color: #ffd166; letter-spacing: 2px; }
+.node.on { background: #4a3894; }
+.card.summon { background-size: cover; background-position: center; }
+.sky { position: relative; height: 110px; --glow: #ffffff; }
+.sky.rare { --glow: #6fd0ff; }
+.sky.epique { --glow: #d59bff; }
+.sky.legendaire { --glow: #ffd166; }
+.speck { position: absolute; left: calc(50% - 24px); top: 56px; width: 48px; height: 48px; filter: drop-shadow(0 0 10px var(--glow)); animation: fall 1.2s cubic-bezier(.45, 0, .7, 1) both, gone .3s 1.3s forwards; }
+.burst { position: absolute; left: calc(50% - 60px); top: 20px; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(var(--glow), transparent 68%); opacity: 0; animation: burst .7s 1.2s ease-out; }
+.summon .pull { animation: hatch .45s both; background: #120b2ecc; }
+@keyframes fall { from { transform: translate(-40px, -180px) rotate(-200deg); opacity: 0; } 30% { opacity: 1; transform: translate(25px, -120px) rotate(-90deg); } to { transform: none; } }
+@keyframes gone { to { opacity: 0; transform: scale(2); } }
+@keyframes burst { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
+@keyframes hatch { from { transform: scale(0); opacity: 0; } 70% { transform: scale(1.12); } to { transform: none; opacity: 1; } }

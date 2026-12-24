@@ -1,5 +1,5 @@
-import { balance, buildingGrowth, buildings, heroes, world, RESOURCE_IDS } from './data';
-import { buildingLevels, canPay, heroStats, noResources, ownedHero, pay, teamSize } from './state';
+import { balance, buildingGrowth, buildings, demolishRefund, heroes, maxBuildingLevel, world, RESOURCE_IDS } from './data';
+import { buildingLevels, canPay, heroStats, noResources, ownedHero, pay, talent, teamSize } from './state';
 import type { BuildingType, GameState, Resources } from './types';
 
 function scaled(cost: Partial<Resources>, factor: number): Resources {
@@ -26,9 +26,39 @@ export function build(state: GameState, index: number, type: BuildingType): bool
   const tile = state.tiles[index];
   if (!tile?.unlocked || (tile.building && tile.building.type !== type)) return false;
   const level = tile.building?.level ?? 0;
-  if (!pay(state, buildingCost(type, level))) return false;
+  if (level >= maxBuildingLevel || !pay(state, buildingCost(type, level))) return false;
   tile.building = { type, level: level + 1 };
   recruit(state);
+  return true;
+}
+
+/** Déplace un bâtiment ; deux bâtiments échangent leurs places. */
+export function moveBuilding(state: GameState, from: number, to: number): boolean {
+  const a = state.tiles[from];
+  const b = state.tiles[to];
+  if (from === to || !a?.building || !b?.unlocked) return false;
+  [a.building, b.building] = [b.building, a.building];
+  state.counters.moves++;
+  return true;
+}
+
+/** Part des ressources dépensées qui revient à la démolition. */
+export function demolishGain(state: GameState, index: number): Resources {
+  const building = state.tiles[index]?.building;
+  const out = noResources();
+  if (!building) return out;
+  for (let level = 0; level < building.level; level++) {
+    const cost = buildingCost(building.type, level);
+    for (const r of RESOURCE_IDS) out[r] += Math.floor(cost[r] * demolishRefund);
+  }
+  return out;
+}
+export function demolish(state: GameState, index: number): boolean {
+  const tile = state.tiles[index];
+  if (!tile?.building) return false;
+  const gain = demolishGain(state, index);
+  for (const r of RESOURCE_IDS) state.resources[r] += gain[r];
+  tile.building = null;
   return true;
 }
 
@@ -65,7 +95,7 @@ export function instantHeal(state: GameState): boolean {
 
 export const lullabyCalm = (state: GameState): number => {
   const level = buildingLevels(state, 'berceuse');
-  return level ? world.lullaby.calm + (level - 1) * world.lullaby.calmPerLevel : 0;
+  return level ? world.lullaby.calm + (level - 1) * world.lullaby.calmPerLevel + talent(state, 'lullaby') : 0;
 };
 export const canSing = (state: GameState): boolean =>
   lullabyCalm(state) > 0 && state.lullabyCooldown <= 0 && state.gauge > 0 && canPay(state, { ...noResources(), seve: world.lullaby.seve });

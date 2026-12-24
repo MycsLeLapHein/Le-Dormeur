@@ -1,11 +1,12 @@
 import './style.css';
 import { balance } from './sim/data';
 import {
-  addGraft, applyOffline, build, craftGraft, instantHeal, isNight, newGame, removeGraft, sing, startDream, startHunt, step, summon, toggleTeam, unlockTile,
+  addGraft, applyOffline, build, claim, craftGraft, demolish, learn, moveBuilding, resetTalents, instantHeal, isNight, newGame, removeGraft, sing, startDream, startHunt, step, summon, toggleTeam, unlockTile,
 } from './sim/game';
 import { parseSave, serialize } from './sim/save';
 import type { BuildingType, GameEvent, GameState, GraftType, Greed } from './sim/types';
 import { Scene } from './render/scene';
+import { sound } from './sound';
 import { morph } from './ui/morph';
 import { bannerText, modalView, panelView, tabsView, topView, type Tab, type UiState } from './ui/views';
 
@@ -27,7 +28,7 @@ function load(): GameState {
 }
 
 let state = load();
-const ui: UiState = { tab: 'chasse', tile: 0, hero: '', pulls: [], confirmReset: false, message: '' };
+const ui: UiState = { tab: 'chasse', tile: 0, hero: '', pulls: [], confirmReset: false, moving: null, confirmDemolish: false, message: '' };
 
 const save = () => localStorage.setItem(SAVE_KEY, serialize(state));
 
@@ -90,30 +91,46 @@ const actions: Record<string, (arg: string) => void> = {
   tab: (arg) => {
     ui.tab = arg as Tab;
     ui.confirmReset = false;
+    ui.moving = null;
+    ui.confirmDemolish = false;
     ui.message = '';
     $('panel').scrollTop = 0;
   },
   greed: (arg) => (state.greed = arg as Greed),
   zone: (arg) => (state.zone = Math.max(0, Math.min(state.zoneMax, state.zone + Number(arg)))),
   hunt: () => startHunt(state),
-  tile: (arg) => (ui.tile = Number(arg)),
-  unlock: () => unlockTile(state, ui.tile),
-  build: (arg) => build(state, ui.tile, arg as BuildingType),
+  unlock: () => sound.play(unlockTile(state, ui.tile) ? 'unlock' : 'error'),
+  build: (arg) => {
+    const upgrade = state.tiles[ui.tile].building !== null;
+    if (build(state, ui.tile, arg as BuildingType)) sound.play(upgrade ? 'upgrade' : 'build');
+  },
+  moving: () => (ui.moving = ui.moving === null ? ui.tile : null),
+  demolish: () => {
+    if (ui.confirmDemolish && demolish(state, ui.tile)) sound.play('demolish');
+    ui.confirmDemolish = !ui.confirmDemolish && state.tiles[ui.tile].building !== null;
+  },
+  learn: (arg) => learn(state, arg) && sound.play('talent'),
+  respec: () => resetTalents(state),
+  claim: (arg) => claim(state, arg) && sound.play('quest'),
+  mute: () => sound.toggle(),
   heal: () => instantHeal(state),
-  dream: () => startDream(state),
-  sing: () => sing(state),
+  dream: () => startDream(state) && sound.play('dream'),
+  sing: () => sing(state) && sound.play('lullaby'),
   hero: (arg) => (ui.hero = ui.hero === arg ? '' : arg),
   team: (arg) => toggleTeam(state, arg),
   graft: (arg) => {
     const [id, type] = arg.split(':');
-    addGraft(state, id, type as GraftType);
+    if (addGraft(state, id, type as GraftType)) sound.play('graft');
   },
   ungraft: (arg) => {
     const [id, index] = arg.split(':');
     removeGraft(state, id, Number(index));
   },
   craft: (arg) => craftGraft(state, arg as GraftType),
-  summon: (arg) => (ui.pulls = summon(state, arg === '10' ? 10 : 1)),
+  summon: (arg) => {
+    ui.pulls = summon(state, arg === '10' ? 10 : 1);
+    if (ui.pulls.length) sound.play(ui.pulls.some((p) => p.rarity === 'epique' || p.rarity === 'legendaire') ? 'summon-rare' : 'summon');
+  },
   export: exportFile,
   copy: async () => {
     const text = serialize(state);
@@ -144,9 +161,52 @@ const actions: Record<string, (arg: string) => void> = {
   },
 };
 
+/** Un appui sur l'écran du village : sélection, ou arrivée d'un déplacement. */
+const villageHandlers = {
+  select(index: number): void {
+    sound.unlock();
+    if (ui.moving !== null && ui.moving !== index) {
+      villageHandlers.move(ui.moving, index);
+      return;
+    }
+    ui.tile = index;
+    ui.confirmDemolish = false;
+    refresh();
+  },
+  move(from: number, to: number): void {
+    if (moveBuilding(state, from, to)) {
+      sound.play('move');
+      ui.tile = to;
+    } else sound.play('error');
+    ui.moving = null;
+    ui.confirmDemolish = false;
+    save();
+    refresh();
+  },
+};
+
+/** Sons et musique tirés de ce qui se passe dans la simulation. */
+let lastGauge = state.gauge;
+function soundtrack(events: GameEvent[]): void {
+  sound.music(state.hunt?.dream ? 'reve' : state.hunt ? 'combat' : 'village');
+  const heard = new Set<string>();
+  for (const e of events) {
+    if (e.kind === 'attack') heard.add('hit');
+    else if (e.kind === 'hurt' || e.kind === 'heal' || e.kind === 'spell' || e.kind === 'death' || e.kind === 'awakening') heard.add(e.kind);
+    else if (e.kind === 'huntEnd' && state.report) heard.add(state.report.outcome === 'defaite' || state.report.outcome === 'reve-rate' ? 'defeat' : 'victory');
+  }
+  const { quake, eye } = balance.gauge;
+  if (lastGauge < quake && state.gauge >= quake) heard.add('quake');
+  if (lastGauge < eye && state.gauge >= eye) heard.add('eye');
+  lastGauge = state.gauge;
+  heard.forEach(sound.play);
+}
+
 document.addEventListener('click', (event) => {
   const button = (event.target as Element).closest<HTMLButtonElement>('button[data-act]');
   if (!button || button.disabled) return;
+  sound.unlock();
+  sound.play('tap');
   actions[button.dataset.act!]?.(button.dataset.arg ?? '');
   save();
   refresh();
@@ -157,6 +217,11 @@ async function main(): Promise<void> {
   refresh();
   const scene = new Scene();
   await scene.init($('stage'));
+  scene.setHandlers(villageHandlers);
+  scene.onOpenVillage = () => {
+    actions.tab('village');
+    refresh();
+  };
 
   let last = performance.now();
   let pending = 0;
@@ -184,7 +249,8 @@ async function main(): Promise<void> {
       save();
       sinceSave = 0;
     }
-    scene.render(state, events, dt);
+    soundtrack(events);
+    scene.render(state, events, dt, { village: ui.tab === 'village', selected: ui.tile });
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);

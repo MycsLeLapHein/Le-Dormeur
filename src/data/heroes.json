@@ -259,5 +259,192 @@
       "power": 0.7,
       "duration": 4
     }
+  },
+  {
+    "id": "pollen",
+    "name": "Pollen",
+    "role": "recolteur",
+    "rarity": "commun",
+    "temperament": "peureux",
+    "hp": 72,
+    "atk": 6,
+    "unlockBarracks": 0,
+    "gacha": true,
+    "starter": false,
+    "harvestBonus": 0.27,
+    "spell": {
+      "name": "Nuage de pollen",
+      "kind": "net",
+      "cooldown": 10,
+      "power": 1.5
+    }
+  },
+  {
+    "id": "rosee",
+    "name": "Rosée",
+    "role": "soigneur",
+    "rarity": "commun",
+    "temperament": "protecteur",
+    "hp": 82,
+    "atk": 4,
+    "unlockBarracks": 0,
+    "gacha": true,
+    "starter": false,
+    "heal": 8,
+    "spell": {
+      "name": "Perles de rosée",
+      "kind": "rain",
+      "cooldown": 11,
+      "power": 1.5
+    }
+  },
+  {
+    "id": "ronce",
+    "name": "Ronce",
+    "role": "attaquant",
+    "rarity": "commun",
+    "temperament": "courageux",
+    "hp": 72,
+    "atk": 14,
+    "unlockBarracks": 0,
+    "gacha": true,
+    "starter": false,
+    "spell": {
+      "name": "Fouet de ronces",
+      "kind": "strike",
+      "cooldown": 7,
+      "power": 3
+    }
+  },
+  {
+    "id": "luciole",
+    "name": "Luciole",
+    "role": "attaquant",
+    "rarity": "rare",
+    "temperament": "peureux",
+    "hp": 78,
+    "atk": 18,
+    "unlockBarracks": 0,
+    "gacha": true,
+    "starter": false,
+    "spell": {
+      "name": "Éclair de luciole",
+      "kind": "strike",
+      "cooldown": 6,
+      "power": 3
+    }
+  },
+  {
+    "id": "ecorce",
+    "name": "Écorce",
+    "role": "tank",
+    "rarity": "rare",
+    "temperament": "avare",
+    "hp": 145,
+    "atk": 8,
+    "unlockBarracks": 0,
+    "gacha": true,
+    "starter": false,
+    "spell": {
+      "name": "Écorce dure",
+      "kind": "shield",
+      "cooldown": 9,
+      "power": 0.55,
+      "duration": 3
+    }
+  },
+  {
+    "id": "nectar",
+    "name": "Nectar",
+    "role": "soigneur",
+    "rarity": "rare",
+    "temperament": "avare",
+    "hp": 90,
+    "atk": 6,
+    "unlockBarracks": 0,
+    "gacha": true,
+    "starter": false,
+    "heal": 11,
+    "spell": {
+      "name": "Ondée sucrée",
+      "kind": "rain",
+      "cooldown": 10,
+      "power": 1.7
+    }
+  },
+  {
+    "id": "aurore",
+    "name": "Aurore",
+    "role": "attaquant",
+    "rarity": "epique",
+    "temperament": "protecteur",
+    "hp": 100,
+    "atk": 21,
+    "unlockBarracks": 0,
+    "gacha": true,
+    "starter": false,
+    "spell": {
+      "name": "Voile d’aurore",
+      "kind": "net",
+      "cooldown": 9,
+      "power": 1.8
+    }
+  },
+  {
+    "id": "givre",
+    "name": "Givre",
+    "role": "tank",
+    "rarity": "epique",
+    "temperament": "courageux",
+    "hp": 165,
+    "atk": 11,
+    "unlockBarracks": 0,
+    "gacha": true,
+    "starter": false,
+    "spell": {
+      "name": "Cocon de givre",
+      "kind": "shield",
+      "cooldown": 9,
+      "power": 0.65,
+      "duration": 3.5
+    }
+  },
+  {
+    "id": "sylve",
+    "name": "Sylve",
+    "role": "soigneur",
+    "rarity": "legendaire",
+    "temperament": "protecteur",
+    "hp": 130,
+    "atk": 9,
+    "unlockBarracks": 0,
+    "gacha": true,
+    "starter": false,
+    "heal": 16,
+    "spell": {
+      "name": "Forêt chantante",
+      "kind": "rain",
+      "cooldown": 8,
+      "power": 2.2
+    }
+  },
+  {
+    "id": "zephyr",
+    "name": "Zéphyr",
+    "role": "recolteur",
+    "rarity": "legendaire",
+    "temperament": "courageux",
+    "hp": 120,
+    "atk": 16,
+    "unlockBarracks": 0,
+    "gacha": true,
+    "starter": false,
+    "harvestBonus": 0.5,
+    "spell": {
+      "name": "Grande brise",
+      "kind": "net",
+      "cooldown": 8,
+      "power": 2
+    }
   }
 ]

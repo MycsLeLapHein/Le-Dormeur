@@ -1,7 +1,7 @@
 export type Resource = 'cristaux' | 'ecailles' | 'seve';
 export type Resources = Record<Resource, number>;
 export type Greed = 'prudent' | 'normal' | 'goinfre';
-export type BuildingType = 'forge' | 'caserne' | 'infirmerie' | 'berceuse' | 'observatoire';
+export type BuildingType = 'forge' | 'caserne' | 'infirmerie' | 'berceuse' | 'observatoire' | 'mine' | 'atelier' | 'verger' | 'fontaine' | 'lanterne';
 export type Rarity = 'commun' | 'rare' | 'epique' | 'legendaire';
 export type Temperament = 'courageux' | 'peureux' | 'avare' | 'protecteur';
 export type GraftType = 'ecaille' | 'nerf' | 'oeil';
@@ -76,7 +76,14 @@ export interface OfflineReport {
   events: string[];
 }
 export interface GameState {
-  version: 2;
+  version: 3;
+  talents: Record<string, number>;
+  talentPoints: number;
+  /** Compteurs utilisés par les objectifs. */
+  counters: { hunts: number; pulls: number; dreams: number; moves: number; bestZone: number; bossZones: number[] };
+  claimed: string[];
+  /** Fractions de production pas encore versées. */
+  produced: Resources & { stardust: number };
   seed: number;
   resources: Resources;
   stardust: number;

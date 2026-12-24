@@ -33,6 +33,7 @@ export function summon(state: GameState, count: 1 | 10): Pull[] {
   const cost = summonCost(count);
   if (state.stardust < cost) return [];
   state.stardust -= cost;
+  state.counters.pulls += count;
   return Array.from({ length: count }, () => {
     const rarity = rollRarity(state);
     const def = pick(state, heroes.filter((h) => h.gacha && h.rarity === rarity));

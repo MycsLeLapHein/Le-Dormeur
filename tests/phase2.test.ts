@@ -226,7 +226,8 @@ describe('sauvegarde de la phase 1', () => {
       heroes: ['brume', 'pixel', 'liane', 'grappin', 'comete'].map((id) => ({ id, hp: 0.5 })), hunt: null, report: null, awakening: null,
     };
     const s = parseSave(JSON.stringify(v1));
-    expect(s.version).toBe(2);
+    expect(s.version).toBe(3);
+    expect(s.tiles).toHaveLength(16);
     expect(s.resources.cristaux).toBe(120);
     expect(s.tiles[0].building?.level).toBe(2);
     expect(s.heroes).toHaveLength(5);

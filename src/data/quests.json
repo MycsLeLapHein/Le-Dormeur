@@ -1,0 +1,139 @@
+[
+  {
+    "id": "chasse1",
+    "text": "Partir à la chasse",
+    "stat": "hunts",
+    "goal": 1,
+    "reward": {
+      "cristaux": 40,
+      "seve": 15
+    }
+  },
+  {
+    "id": "batir1",
+    "text": "Construire un bâtiment",
+    "stat": "buildings",
+    "goal": 1,
+    "reward": {
+      "stardust": 100
+    }
+  },
+  {
+    "id": "boss1",
+    "text": "Vaincre un boss",
+    "stat": "bossKills",
+    "goal": 1,
+    "reward": {
+      "talent": 1
+    }
+  },
+  {
+    "id": "capsule1",
+    "text": "Ouvrir une capsule",
+    "stat": "pulls",
+    "goal": 1,
+    "reward": {
+      "cristaux": 80,
+      "ecailles": 30
+    }
+  },
+  {
+    "id": "deplacer",
+    "text": "Déplacer un bâtiment",
+    "stat": "moves",
+    "goal": 1,
+    "reward": {
+      "stardust": 50
+    }
+  },
+  {
+    "id": "batir4",
+    "text": "Avoir 4 bâtiments",
+    "stat": "buildings",
+    "goal": 4,
+    "reward": {
+      "stardust": 150
+    }
+  },
+  {
+    "id": "niveau3",
+    "text": "Monter un bâtiment au niveau 3",
+    "stat": "maxLevel",
+    "goal": 3,
+    "reward": {
+      "talent": 1
+    }
+  },
+  {
+    "id": "chasse10",
+    "text": "Terminer 10 chasses",
+    "stat": "hunts",
+    "goal": 10,
+    "reward": {
+      "stardust": 150
+    }
+  },
+  {
+    "id": "fees8",
+    "text": "Réunir 8 fées",
+    "stat": "heroes",
+    "goal": 8,
+    "reward": {
+      "talent": 1
+    }
+  },
+  {
+    "id": "zone3",
+    "text": "Atteindre la Queue",
+    "stat": "bestZone",
+    "goal": 3,
+    "reward": {
+      "stardust": 200
+    }
+  },
+  {
+    "id": "reve1",
+    "text": "Dissiper un rêve",
+    "stat": "dreams",
+    "goal": 1,
+    "reward": {
+      "talent": 1
+    }
+  },
+  {
+    "id": "reveil1",
+    "text": "Survivre à un grand réveil",
+    "stat": "awakenings",
+    "goal": 1,
+    "reward": {
+      "stardust": 300
+    }
+  },
+  {
+    "id": "batir10",
+    "text": "Avoir 10 bâtiments",
+    "stat": "buildings",
+    "goal": 10,
+    "reward": {
+      "talent": 2
+    }
+  },
+  {
+    "id": "zone5",
+    "text": "Atteindre la Crinière",
+    "stat": "bestZone",
+    "goal": 5,
+    "reward": {
+      "stardust": 500
+    }
+  },
+  {
+    "id": "fees18",
+    "text": "Réunir 18 fées",
+    "stat": "heroes",
+    "goal": 18,
+    "reward": {
+      "talent": 2
+    }
+  }
+]

@@ -1,5 +1,5 @@
 // Création d'une partie et calculs partagés par toute la simulation.
-import { balance, buildings, gacha, heroDef, heroes, traits, world, RESOURCE_IDS } from './data';
+import { balance, buildings, gacha, heroDef, heroes, talentNodes, traits, world, BUILDING_IDS, RESOURCE_IDS } from './data';
 import type { BuildingType, GameState, GraftType, OwnedHero, Resources } from './types';
 
 export const noResources = (): Resources => ({ cristaux: 0, ecailles: 0, seve: 0 });
@@ -7,7 +7,12 @@ export const ownedHero = (id: string, inTeam: boolean): OwnedHero => ({ id, hp: 
 
 export function newGame(seed = 1): GameState {
   return {
-    version: 2,
+    version: 3,
+    talents: {},
+    talentPoints: 0,
+    counters: { hunts: 0, pulls: 0, dreams: 0, moves: 0, bestZone: 1, bossZones: [] },
+    claimed: [],
+    produced: { ...noResources(), stardust: 0 },
     seed: seed >>> 0 || 1,
     resources: noResources(),
     stardust: gacha.startStardust,
@@ -51,6 +56,10 @@ export const creature = (state: GameState) => world.creatures[state.awakenings %
 export function buildingLevels(state: GameState, type: BuildingType): number {
   return state.tiles.reduce((sum, t) => sum + (t.building?.type === type ? t.building.level : 0), 0);
 }
+/** Total d'un bonus donné par l'arbre des talents. */
+export const talent = (state: GameState, key: string): number =>
+  talentNodes.reduce((sum, n) => sum + (n.bonus[key] ?? 0) * (state.talents[n.id] ?? 0), 0);
+
 export const heroLevel = (state: GameState): number => 1 + buildingLevels(state, 'caserne') * (buildings.caserne.heroLevels ?? 0);
 export const levelFactor = (state: GameState): number => 1 + (heroLevel(state) - 1) * balance.levels.statPerLevel;
 export const teamSize = (state: GameState): number => {
@@ -70,8 +79,8 @@ export function heroStats(state: GameState, id: string): { maxHp: number; atk: n
   const temper = def.temperament === 'courageux' ? traits.temperaments.courageux.atk : def.temperament === 'avare' ? traits.temperaments.avare.atk : 1;
   const level = levelFactor(state) * star;
   return {
-    maxHp: Math.round(def.hp * level * (1 + graftCount(grafts, 'ecaille') * traits.grafts.ecaille.hp)),
-    atk: def.atk * level * forge * temper * (1 + graftCount(grafts, 'oeil') * traits.grafts.oeil.atk),
+    maxHp: Math.round(def.hp * level * (1 + talent(state, 'hp')) * (1 + graftCount(grafts, 'ecaille') * traits.grafts.ecaille.hp)),
+    atk: def.atk * level * forge * temper * (1 + talent(state, 'atk')) * (1 + graftCount(grafts, 'oeil') * traits.grafts.oeil.atk),
   };
 }
 
@@ -85,8 +94,14 @@ export function pay(state: GameState, cost: Resources): boolean {
 export const healRate = (state: GameState): number =>
   balance.healing.ratePerSecond * (1 + buildingLevels(state, 'infirmerie') * (buildings.infirmerie.healBonus ?? 0));
 
+/** Somme d'un effet chiffré sur tous les bâtiments. */
+export const buildingTotal = (state: GameState, value: (type: (typeof BUILDING_IDS)[number]) => number): number =>
+  BUILDING_IDS.reduce((sum, type) => sum + buildingLevels(state, type) * value(type), 0);
+
 export const bestiaryStars = (state: GameState): number =>
   Object.values(state.kills).reduce((sum, n) => sum + world.bestiary.milestones.filter((m) => n >= m).length, 0);
 /** Bonus de récolte permanent : réveils, créature portée et bestiaire. */
 export const harvestBonus = (state: GameState): number =>
-  (1 + state.awakenings * balance.awakening.harvestBonus) * creature(state).harvest * (1 + bestiaryStars(state) * world.bestiary.harvestPerStar);
+  (1 + state.awakenings * balance.awakening.harvestBonus) * creature(state).harvest * (1 + bestiaryStars(state) * world.bestiary.harvestPerStar) *
+  (1 + talent(state, 'loot')) *
+  (1 + buildingTotal(state, (t) => buildings[t].harvestBonus ?? 0));

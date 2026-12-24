@@ -43,6 +43,59 @@
         "cristaux": 90,
         "ecailles": 30
       }
+    },
+    "mine": {
+      "name": "Mine de cristal",
+      "effect": "+10 cristaux par minute",
+      "cost": {
+        "cristaux": 60,
+        "ecailles": 10
+      },
+      "produces": {
+        "cristaux": 10
+      }
+    },
+    "atelier": {
+      "name": "Atelier d’écailles",
+      "effect": "+5 écailles par minute",
+      "cost": {
+        "cristaux": 70,
+        "ecailles": 10
+      },
+      "produces": {
+        "ecailles": 5
+      }
+    },
+    "verger": {
+      "name": "Verger de sève",
+      "effect": "+4 sève par minute",
+      "cost": {
+        "cristaux": 70,
+        "seve": 10
+      },
+      "produces": {
+        "seve": 4
+      }
+    },
+    "fontaine": {
+      "name": "Fontaine féerique",
+      "effect": "+30 poussière d’étoiles par heure",
+      "cost": {
+        "cristaux": 150,
+        "seve": 60
+      },
+      "stardustPerHour": 30
+    },
+    "lanterne": {
+      "name": "Lanterne",
+      "effect": "+3 % de récolte",
+      "cost": {
+        "cristaux": 90,
+        "ecailles": 30
+      },
+      "harvestBonus": 0.03
     }
-  }
+  },
+  "maxLevel": 10,
+  "demolishRefund": 0.5
 }

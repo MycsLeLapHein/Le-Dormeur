@@ -106,7 +106,7 @@ describe('village', () => {
     expect(buildingCost('forge', 1).cristaux).toBe(80);
     expect(tileCost(s).cristaux).toBe(60);
     expect(unlockTile(s, 3)).toBe(true);
-    expect(tileCost(s).cristaux).toBe(96);
+    expect(tileCost(s).cristaux).toBe(84);
   });
 
   it('la caserne monte le niveau et agrandit l’équipe jusqu’à 6', () => {

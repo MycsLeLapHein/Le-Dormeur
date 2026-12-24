@@ -1,0 +1,134 @@
+{
+  "maxRank": 3,
+  "huntsPerPoint": 8,
+  "awakeningPoints": 2,
+  "firstBossPoints": 1,
+  "branches": [
+    {
+      "id": "combat",
+      "name": "⚔️ Combat",
+      "nodes": [
+        {
+          "id": "lames",
+          "name": "Lames affûtées",
+          "effect": "+5 % d’attaque",
+          "requires": null,
+          "bonus": {
+            "atk": 0.05
+          }
+        },
+        {
+          "id": "ailes",
+          "name": "Ailes robustes",
+          "effect": "+6 % de vie",
+          "requires": "lames",
+          "bonus": {
+            "hp": 0.06
+          }
+        },
+        {
+          "id": "rosee",
+          "name": "Rosée vive",
+          "effect": "+10 % de soins",
+          "requires": "ailes",
+          "bonus": {
+            "heal": 0.1
+          }
+        },
+        {
+          "id": "sorts",
+          "name": "Sorts fluides",
+          "effect": "sorts 7 % plus fréquents",
+          "requires": "rosee",
+          "bonus": {
+            "spell": 0.07
+          }
+        }
+      ]
+    },
+    {
+      "id": "recolte",
+      "name": "🌼 Récolte",
+      "nodes": [
+        {
+          "id": "paniers",
+          "name": "Grands paniers",
+          "effect": "+5 % de récolte",
+          "requires": null,
+          "bonus": {
+            "loot": 0.05
+          }
+        },
+        {
+          "id": "veilleuses",
+          "name": "Veilleuses",
+          "effect": "+10 % de gains pendant l’absence",
+          "requires": "paniers",
+          "bonus": {
+            "offline": 0.1
+          }
+        },
+        {
+          "id": "glaneuses",
+          "name": "Glaneuses d’étoiles",
+          "effect": "+10 % de poussière des boss",
+          "requires": "veilleuses",
+          "bonus": {
+            "stardust": 0.1
+          }
+        },
+        {
+          "id": "reliques",
+          "name": "Chercheuses de greffes",
+          "effect": "+5 % de chance de greffe",
+          "requires": "glaneuses",
+          "bonus": {
+            "graft": 0.05
+          }
+        }
+      ]
+    },
+    {
+      "id": "sommeil",
+      "name": "🌙 Sommeil",
+      "nodes": [
+        {
+          "id": "pas",
+          "name": "Pas de velours",
+          "effect": "la jauge monte 5 % moins vite",
+          "requires": null,
+          "bonus": {
+            "calm": 0.05
+          }
+        },
+        {
+          "id": "songes",
+          "name": "Songes doux",
+          "effect": "la jauge redescend 30 % plus vite",
+          "requires": "pas",
+          "bonus": {
+            "decay": 0.3
+          }
+        },
+        {
+          "id": "chant",
+          "name": "Chant profond",
+          "effect": "berceuse +3",
+          "requires": "songes",
+          "bonus": {
+            "lullaby": 3
+          }
+        },
+        {
+          "id": "racines",
+          "name": "Racines tenaces",
+          "effect": "+8 % du village gardé au réveil",
+          "requires": "chant",
+          "bonus": {
+            "kept": 0.08
+          }
+        }
+      ]
+    }
+  ]
+}
