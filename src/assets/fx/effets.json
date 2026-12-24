@@ -1,0 +1,56 @@
+{
+  "frappe": {
+    "images": 5,
+    "case": 192,
+    "ips": 16,
+    "emploi": "Frappe filante : part de la fée vers la cible, vers la droite"
+  },
+  "impact": {
+    "images": 5,
+    "case": 192,
+    "ips": 20,
+    "emploi": "coup reçu par un mob"
+  },
+  "explosion": {
+    "images": 5,
+    "case": 192,
+    "ips": 18,
+    "emploi": "mort d’un boss, attaque spéciale"
+  },
+  "soin": {
+    "images": 5,
+    "case": 192,
+    "ips": 12,
+    "emploi": "soin sur une fée"
+  },
+  "pluie": {
+    "images": 7,
+    "case": 192,
+    "ips": 12,
+    "emploi": "Pluie de sève, sur l’équipe"
+  },
+  "bouclier": {
+    "images": 5,
+    "case": 192,
+    "ips": 10,
+    "emploi": "Rempart, autour du tank (boucler sur les 2 dernières)"
+  },
+  "filet": {
+    "images": 5,
+    "case": 192,
+    "ips": 14,
+    "emploi": "Grand filet, sur les mobs"
+  },
+  "sommeil": {
+    "images": 7,
+    "case": 192,
+    "ips": 12,
+    "emploi": "sommeil, boss de rêve"
+  },
+  "invocation": {
+    "images": 5,
+    "case": 192,
+    "ips": 10,
+    "emploi": "apparition d’une fée"
+  }
+}
