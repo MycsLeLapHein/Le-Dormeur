@@ -43,6 +43,8 @@ export class Scene {
   async init(host: HTMLElement): Promise<void> {
     await this.app.init({ resizeTo: host, backgroundAlpha: 0, antialias: true, resolution: Math.min(devicePixelRatio, 2), autoDensity: true, autoStart: false });
     host.prepend(this.app.canvas);
+    // La zone de jeu peut changer de taille sans que la fenêtre le signale (barre du navigateur).
+    new ResizeObserver(() => this.app.resize()).observe(host);
     await Promise.all(
       Object.entries(art).map(async ([name, src]) => {
         this.textures[name] = await Assets.load<Texture>({ alias: name, src, data: { resolution: 3 } });
