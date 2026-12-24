@@ -187,15 +187,20 @@ const villageHandlers = {
 
 /** Sons et musique tirés de ce qui se passe dans la simulation. */
 let lastGauge = state.gauge;
+let lastBoss = 0;
 function soundtrack(events: GameEvent[]): void {
-  sound.music(state.hunt?.dream ? 'reve' : state.hunt ? 'combat' : 'village');
+  const boss = state.hunt?.enemies.find((e) => e.type === 'boss');
+  sound.music(state.hunt?.dream ? 'reve' : boss ? 'boss' : state.hunt ? 'combat' : 'village');
   const heard = new Set<string>();
   for (const e of events) {
     if (e.kind === 'attack') heard.add('hit');
     else if (e.kind === 'hurt' || e.kind === 'heal' || e.kind === 'spell' || e.kind === 'death' || e.kind === 'awakening') heard.add(e.kind);
     else if (e.kind === 'huntEnd' && state.report) heard.add(state.report.outcome === 'defaite' || state.report.outcome === 'reve-rate' ? 'defeat' : 'victory');
   }
-  const { quake, eye } = balance.gauge;
+  if (boss && boss.uid !== lastBoss) heard.add('boss');
+  lastBoss = boss?.uid ?? 0;
+  const { shiver, quake, eye } = balance.gauge;
+  if (lastGauge < shiver && state.gauge >= shiver) heard.add('shiver');
   if (lastGauge < quake && state.gauge >= quake) heard.add('quake');
   if (lastGauge < eye && state.gauge >= eye) heard.add('eye');
   lastGauge = state.gauge;
