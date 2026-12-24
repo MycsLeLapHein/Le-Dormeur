@@ -8,6 +8,7 @@
 - Les sauvegardes précédentes sont reprises.
 - Combats ×2 après le premier réveil ; jeu installable depuis le navigateur, jouable sans réseau ;
   message « Mise à jour disponible » avec bouton Redémarrer après chaque publication.
+- Effets visuels des sorts (`src/assets/fx/`, sources CC0 listées dans CREDITS.md).
 - En ligne sur https://mycslelaphein.github.io/Le-Dormeur/
 
 ## En cours

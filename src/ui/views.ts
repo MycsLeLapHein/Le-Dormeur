@@ -25,6 +25,7 @@ export interface UiState {
   message: string;
 }
 
+const fx = import.meta.glob('../assets/fx/invocation.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const ROLES = { tank: 'Tank', attaquant: 'Attaque', soigneur: 'Soin', recolteur: 'Récolte' };
 const GRAFT_ICONS: Record<GraftType, string> = { ecaille: '🐚', nerf: '⚡', oeil: '👁️' };
 
@@ -315,6 +316,7 @@ ${button('close', 'Reconstruire', { cls: 'go' })}</div>`;
       layer('trail', `summon-trail-${best}`),
       layer('speck', `summon-dust-${best}`),
       layer('puff', 'summon-puff'),
+      `<i class="appear" style="background-image:url('${fx['../assets/fx/invocation.webp']}')"></i>`,
     ].join('');
     return `<div class="card summon" style="background-image:url('${art['village-fond']}')"><div class="sky">${stage}</div><div class="pulls">${cards}</div>${button('close', 'Continuer', { cls: 'go' })}</div>`;
   }

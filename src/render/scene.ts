@@ -4,6 +4,7 @@ import { balance, heroDef } from '../sim/data';
 import { creature, retreating } from '../sim/game';
 import type { GameEvent, GameState } from '../sim/types';
 import { art } from './art';
+import { Effects } from './fx';
 import { VillageView, type VillageHandlers } from './village';
 
 interface Actor {
@@ -28,6 +29,7 @@ export class Scene {
   private eyesOpen!: Sprite;
   private actorLayer = new Container();
   private fxLayer = new Container();
+  private effects = new Effects();
   private heroes = new Map<string, Actor>();
   private foes = new Map<number, Actor>();
   private floating: Floating[] = [];
@@ -46,6 +48,7 @@ export class Scene {
         this.textures[name] = await Assets.load<Texture>({ alias: name, src, data: { resolution: 3 } });
       }),
     );
+    await this.effects.load();
     for (let i = 0; i < 70; i++) {
       const dot = new Graphics().circle(0, 0, 0.6 + Math.random() * 1.4).fill(0xffffff);
       // Positions relatives (0 à 1), converties à chaque image.
@@ -57,7 +60,7 @@ export class Scene {
     this.eyesClosed = this.sprite('eyes-closed', 0.5, 0.5);
     this.eyesOpen = this.sprite('eyes-open', 0.5, 0.5);
     this.actorLayer.sortableChildren = true;
-    this.world.addChild(this.beast, this.eyesClosed, this.eyesOpen, this.actorLayer, this.fxLayer);
+    this.world.addChild(this.beast, this.eyesClosed, this.eyesOpen, this.actorLayer, this.effects.layer, this.fxLayer);
     this.app.stage.addChild(this.world);
     this.village2 = new VillageView(this.textures);
     this.village2.root.visible = false;
@@ -142,6 +145,7 @@ export class Scene {
     }
     this.renderActors(state, events, dt, width, height);
 
+    this.effects.update(dt);
     for (const f of this.floating) {
       f.life -= dt;
       f.text.y -= 30 * dt;
@@ -228,6 +232,7 @@ export class Scene {
         if (to) {
           to.flash = 0.12;
           this.say(to.root.x, to.root.y - to.body.height, String(Math.round(event.damage)), 0xffffff);
+          this.effects.play('impact', to.root.x, to.root.y - to.body.height / 2, to.body.height * 1.1);
         }
       } else if (event.kind === 'hurt') {
         const to = this.heroes.get(event.to);
@@ -237,12 +242,15 @@ export class Scene {
         }
       } else if (event.kind === 'heal') {
         const to = this.heroes.get(event.to);
+        if (to) this.effects.play('soin', to.root.x, to.root.y - to.body.height / 2, to.body.height * 1.3);
         if (to) this.say(to.root.x + 12, to.root.y - to.body.height * 0.6, `+${Math.round(event.amount)}`, 0x7dffb0, 13);
       } else if (event.kind === 'status') {
         const who = this.heroes.get(event.to);
+        if (who && event.name === 'Zzz') this.effects.play('sommeil', who.root.x, who.root.y - who.body.height * 0.7, who.body.height * 1.4, { life: 1.2 });
         if (who) this.say(who.root.x + 14, who.root.y - who.body.height - 14, event.name, 0xc9bcff, 12);
       } else if (event.kind === 'spell') {
         const from = this.heroes.get(event.from);
+        if (from) this.spellEffect(event.from, event.name, from, events, unit);
         if (from) this.say(from.root.x + 20, from.root.y - from.body.height - 16, `✨ ${event.name}`, 0xffe27a, 12);
       }
     }
@@ -250,9 +258,30 @@ export class Scene {
     for (const [uid, actor] of this.foes) {
       if (!living.has(uid)) {
         this.say(actor.root.x, actor.root.y - 20, '✦', 0xffe27a, 26);
+        // Un boss disparaît dans une explosion.
+        if (hunt && actor.body.height > 60 * unit) this.effects.play('explosion', actor.root.x, actor.root.y - actor.body.height / 2, actor.body.height * 2);
         actor.root.destroy({ children: true });
         this.foes.delete(uid);
       }
+    }
+  }
+
+  private spellEffect(id: string, name: string, from: Actor, events: GameEvent[], unit: number): void {
+    const x = from.root.x;
+    const y = from.root.y - from.body.height / 2;
+    const def = heroDef(id);
+    const kind = name.startsWith('Duo') ? 'strike' : def.spell.kind;
+    if (kind === 'shield') {
+      this.effects.play('bouclier', x, y, 100 * unit, { life: def.spell.duration ?? 3 });
+    } else if (kind === 'rain') {
+      for (const [, ally] of this.heroes) this.effects.play('pluie', ally.root.x, ally.root.y - ally.body.height / 2, 90 * unit);
+    } else if (kind === 'net') {
+      for (const [, foe] of this.foes) this.effects.play('filet', foe.root.x, foe.root.y - foe.body.height / 2, Math.max(80 * unit, foe.body.height * 1.4));
+    } else {
+      // La frappe file jusqu'à la première cible touchée par cette fée.
+      const hit = events.find((e) => e.kind === 'attack' && e.from === id);
+      const foe = hit?.kind === 'attack' ? this.foes.get(hit.to) : undefined;
+      if (foe) this.effects.play('frappe', x, y, 90 * unit, { to: { x: foe.root.x, y: foe.root.y - foe.body.height / 2 }, life: 0.35 });
     }
   }
 
