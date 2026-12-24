@@ -1,6 +1,7 @@
 # Dessins du Dormeur (v2)
 
 Tous originaux, en SVG, générés par `node scripts/generate-assets.mjs` (modifier les scripts `scripts/assets-*.mjs`, pas les SVG).
+Une image importée (`scripts/importer-fees.py`, `.webp`) remplace le SVG du même nom ; le générateur la laisse en place.
 Tailles = `viewBox` logique. Noms et ancrages du contrat avec le code du jeu.
 
 | Fichiers | Taille | Ancrage et usage |
