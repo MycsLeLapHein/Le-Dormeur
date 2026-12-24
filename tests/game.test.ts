@@ -67,7 +67,7 @@ describe('récolte et jauge', () => {
     const s = newGame();
     s.gauge = 50;
     for (let i = 0; i < 100; i++) step(s, balance.tick);
-    expect(s.gauge).toBeCloseTo(48, 5);
+    expect(s.gauge).toBeCloseTo(49.8, 5);
   });
 });
 

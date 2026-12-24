@@ -59,7 +59,7 @@
     "stardustPerHour": 20,
     "graftEveryHours": 4,
     "gaugePerHour": {
-      "prudent": -20,
+      "prudent": -4,
       "normal": 4,
       "goinfre": 12
     }

@@ -30,7 +30,7 @@
   },
   "gauge": {
     "max": 100,
-    "decayPerSecond": 0.1,
+    "decayPerSecond": 0.01,
     "shiver": 50,
     "quake": 75,
     "eye": 90

@@ -35,3 +35,5 @@
 - Bâtiments débloqués au fil du jeu : forge, caserne, infirmerie au départ ; mine, atelier, verger après 3, 5, 8 chasses ;
   berceuse à 50 % de réveil ; lanterne et fontaine aux zones 2 et 3 ; observatoire après le premier réveil.
   Un bâtiment posé ou débloqué le reste.
+- Audit du 24/12 (`tools/audit.test.ts`) : la jauge redescend désormais de 1 toutes les 100 s (au lieu de 10 s),
+  et de 4 par heure d'absence en prudent (au lieu de 20). Autres réglages proposés à Mycs, en attente.
