@@ -137,15 +137,15 @@ export class Scene {
     const { shiver, quake, eye } = balance.gauge;
     const breath = Math.sin(t * 1.1);
     const grow = 1 + Math.min(state.awakenings, 3) * 0.07;
-    const beastHeight = height * 0.68;
     const id = creature(state).id;
     const skin = this.textures[id === 'baleine' ? 'beast' : `beast-${id}`];
     if (this.beast.texture !== skin) this.beast.texture = skin;
-    // La bête garde ses proportions : on la rogne sur les côtés plutôt que de l'écraser.
+    // La bête remplit presque tout l'écran et garde ses proportions : les côtés et le bas débordent.
     const ratio = skin.width / skin.height;
-    const beastWidth = Math.min(Math.max(width, beastHeight * ratio), width * 1.12) * grow;
-    const shownHeight = Math.min(beastHeight * grow, beastWidth / ratio);
-    this.beast.position.set(width / 2, height + 8);
+    const beastWidth = Math.min(height * 0.98 * ratio, width * 1.3) * grow;
+    const shownHeight = beastWidth / ratio;
+    const bottom = height * 1.08;
+    this.beast.position.set(width / 2, bottom);
     this.beast.width = beastWidth * (1 + breath * 0.008);
     this.beast.height = shownHeight * (1 + breath * 0.022);
     // Le museau des bêtes est décalé à gauche : les yeux aux places relevées sur l'image.
@@ -153,7 +153,7 @@ export class Scene {
     const twitch = state.gauge >= shiver && Math.sin(t * 3.1) > 0.6 ? Math.sin(t * 45) * 2 : 0;
     for (const eyes of [this.eyesClosed, this.eyesOpen]) {
       eyes.scale.set(eyeScale);
-      eyes.position.set(width / 2 - beastWidth * 0.13 + twitch, height + 8 - shownHeight * 0.29 - breath * 3);
+      eyes.position.set(width / 2 - beastWidth * 0.13 + twitch, bottom - shownHeight * 0.29 - breath * 3);
     }
     this.eyesOpen.visible = state.gauge >= eye;
     this.eyesClosed.visible = !this.eyesOpen.visible;
