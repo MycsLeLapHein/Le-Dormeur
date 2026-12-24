@@ -7,6 +7,7 @@ import { parseSave, serialize } from './sim/save';
 import type { BuildingType, GameEvent, GameState, GraftType, Greed } from './sim/types';
 import { Scene } from './render/scene';
 import { sound } from './sound';
+import { watchUpdates } from './update';
 import { promptInstall, setupInstall } from './install';
 import { morph } from './ui/morph';
 import { bannerText, modalView, panelView, tabsView, topView, type Tab, type UiState } from './ui/views';
@@ -103,6 +104,8 @@ const actions: Record<string, (arg: string) => void> = {
   hunt: () => startHunt(state),
   fast: () => (state.fast = !state.fast),
   install: () => void promptInstall(),
+  // La partie est enregistrée juste après l'action, puis la page se recharge.
+  restart: () => setTimeout(() => location.reload(), 50),
   unlock: () => sound.play(unlockTile(state, ui.tile) ? 'unlock' : 'error'),
   build: (arg) => {
     const upgrade = state.tiles[ui.tile].building !== null;
@@ -223,6 +226,7 @@ document.addEventListener('click', (event) => {
 
 async function main(): Promise<void> {
   setupInstall(refresh);
+  watchUpdates(() => ($('update').hidden = false));
   welcomeBack();
   refresh();
   const scene = new Scene();

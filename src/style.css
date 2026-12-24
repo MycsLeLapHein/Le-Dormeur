@@ -104,3 +104,6 @@ textarea { width: 100%; height: 56px; border-radius: 10px; border: 0; background
 #app.in-village #banner { display: none; }
 .go-row .speed { flex: 0 0 68px; font-weight: 800; }
 .go-row .speed.on { background: #2f8f6b; }
+#update { position: absolute; left: 10px; right: 10px; top: max(8px, env(safe-area-inset-top)); z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 8px 14px; border-radius: 16px; background: #2f8f6b; font-weight: 700; box-shadow: 0 4px 14px #0009; }
+#update[hidden] { display: none; }
+#update button { background: #fff; color: #14483f; font-weight: 800; }
