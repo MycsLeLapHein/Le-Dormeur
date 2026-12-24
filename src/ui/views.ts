@@ -4,10 +4,11 @@ import {
   bestiaryStars, bondKey, buildingCost, buildingLevels, canPay, canSing, creature, dominantBuilding, dreamReady, harvesterBonus, heroLevel,
   heroStats, huntsBeforeDream, huntsBeforeWake, instantHealCost, isNight, lootMultiplier, lullabyCalm, nightChangeIn, overloaded,
   readyHeroes, summonCost, teamCount, teamSize, tileCost, type Pull,
-  buildingTotal, canLearn, demolishGain, harvestBonus, openQuests, questProgress,
+  buildingTotal, canLearn, fastUnlocked, demolishGain, harvestBonus, openQuests, questProgress,
 } from '../sim/game';
 import type { QuestDef } from '../sim/data';
 import { sound } from '../sound';
+import { installState } from '../install';
 import type { GameState, GraftType, Greed, OwnedHero, Resources } from '../sim/types';
 import { art, buildingArt } from '../render/art';
 
@@ -124,7 +125,10 @@ function huntView(s: GameState): string {
     extras += button('sing', `🎵 Berceuse : réveil −${lullabyCalm(s)}${wait}<small>${resources.seve.icon} ${world.lullaby.seve}</small>`, { cls: 'wide', disabled: !canSing(s) });
   }
   const next = openQuests(s)[0];
-  return `<p class="hint">${hint(s)}</p><div class="row">${buttons}</div>${go}<div class="gap"></div>${reportView(s)}${next ? questRow(s, next) : ''}${extras}${zoneRow}${forecast(s)}`;
+  const speed = fastUnlocked(s)
+    ? button('fast', s.fast ? '⏩ ×2' : '▶ ×1', { cls: `speed${s.fast ? ' on' : ''}` })
+    : button('', '🔒 ×2<small>1er réveil</small>', { cls: 'speed', disabled: true });
+  return `<p class="hint">${hint(s)}</p><div class="row">${buttons}</div><div class="row go-row">${go}${speed}</div>${reportView(s)}${next ? questRow(s, next) : ''}${extras}${zoneRow}${forecast(s)}`;
 }
 
 function villageView(s: GameState, ui: UiState): string {
@@ -246,7 +250,14 @@ function moreView(s: GameState, ui: UiState): string {
     .join('');
   const goals = openQuests(s).map((q) => questRow(s, q)).join('');
   const mute = sound.available ? button('mute', sound.isMuted() ? '🔇 Son coupé' : '🔊 Son activé', { cls: 'wide' }) : '';
-  return `${mute}<p class="hint">🎯 Objectifs (${s.claimed.length} accomplis)</p>${goals}<p class="hint">📖 Bestiaire : chaque étoile donne +${percent(world.bestiary.harvestPerStar)} de récolte (total +${percent(bestiaryStars(s) * world.bestiary.harvestPerStar)}).</p>${creatures}${foes}
+  const installed = installState();
+  const install =
+    installed === 'prompt'
+      ? button('install', '📲 Installer le jeu', { cls: 'go' }) + '<div class="gap"></div>'
+      : installed === 'manual'
+        ? '<p class="hint">📲 Pour installer : menu du navigateur, puis « Installer l’application » ou « Ajouter à l’écran d’accueil » (sur iPhone : bouton Partager). Sur iPhone, exportez d’abord votre partie.</p>'
+        : '';
+  return `${install}${mute}<p class="hint">🎯 Objectifs (${s.claimed.length} accomplis)</p>${goals}<p class="hint">📖 Bestiaire : chaque étoile donne +${percent(world.bestiary.harvestPerStar)} de récolte (total +${percent(bestiaryStars(s) * world.bestiary.harvestPerStar)}).</p>${creatures}${foes}
 <p class="hint">💾 La partie est enregistrée automatiquement sur cet appareil.</p>
 <div class="row">${button('export', 'Exporter (fichier)')}${button('copy', 'Copier le texte')}</div>
 <div class="row">${button('pick', 'Importer un fichier')}${button('paste', 'Importer le texte collé')}</div>

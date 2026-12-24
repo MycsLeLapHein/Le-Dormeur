@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { heroes, maxBuildingLevel, quests, talentNodes, zones, enemies } from '../src/sim/data';
-import { build, claim, demolish, heroStats, learn, moveBuilding, newGame, openQuests, resetTalents, startHunt, step, unlockTile } from '../src/sim/game';
+import { build, claim, demolish, heroStats, learn, moveBuilding, newGame, openQuests, resetTalents, startHunt, step, tick, unlockTile } from '../src/sim/game';
 
 const rich = (seed = 1) => {
   const s = newGame(seed);
@@ -73,5 +73,22 @@ describe('contenu', () => {
     for (const z of zones) for (const m of z.mix) expect(enemies[m]).toBeDefined();
     for (const n of talentNodes) if (n.requires) expect(talentNodes.map((o) => o.id)).toContain(n.requires);
     expect(new Set(quests.map((q) => q.id)).size).toBe(quests.length);
+  });
+});
+
+describe('vitesse ×2', () => {
+  it('ne double le combat qu’après le premier réveil, sans doubler le village', () => {
+    const run = (awakenings: number) => {
+      const s = newGame(1);
+      s.awakenings = awakenings;
+      s.fast = true;
+      startHunt(s);
+      for (let i = 0; i < 100; i++) tick(s, 0.1);
+      return s;
+    };
+    expect(run(0).hunt!.time).toBeCloseTo(10);
+    const fast = run(1);
+    expect(fast.hunt!.time).toBeCloseTo(20);
+    expect(fast.clock).toBeCloseTo(10);
   });
 });

@@ -102,3 +102,5 @@ textarea { width: 100%; height: 56px; border-radius: 10px; border: 0; background
 @keyframes hatch { from { transform: scale(0); opacity: 0; } 70% { transform: scale(1.12); } to { transform: none; opacity: 1; } }
 .res img { width: 17px; height: 17px; vertical-align: -3px; }
 #app.in-village #banner { display: none; }
+.go-row .speed { flex: 0 0 68px; font-weight: 800; }
+.go-row .speed.on { background: #2f8f6b; }

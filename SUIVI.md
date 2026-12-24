@@ -6,6 +6,7 @@
   10 mobs, 5 zones, arbre des talents, objectifs, village de gestion (16 cases, déplacer, démolir,
   niveaux 1 à 10, production), dessins définitifs (`src/assets/v2/`), musiques et sons (`src/audio/`).
 - Les sauvegardes précédentes sont reprises.
+- Combats ×2 après le premier réveil ; jeu installable depuis le navigateur, jouable sans réseau.
 - En ligne sur https://mycslelaphein.github.io/Le-Dormeur/
 
 ## En cours

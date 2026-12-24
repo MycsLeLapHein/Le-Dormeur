@@ -1,12 +1,13 @@
 import './style.css';
 import { balance } from './sim/data';
 import {
-  addGraft, applyOffline, build, claim, craftGraft, demolish, learn, moveBuilding, resetTalents, instantHeal, isNight, newGame, removeGraft, sing, startDream, startHunt, step, summon, toggleTeam, unlockTile,
+  addGraft, applyOffline, build, claim, craftGraft, demolish, learn, moveBuilding, resetTalents, instantHeal, isNight, newGame, removeGraft, sing, startDream, startHunt, summon, tick, toggleTeam, unlockTile,
 } from './sim/game';
 import { parseSave, serialize } from './sim/save';
 import type { BuildingType, GameEvent, GameState, GraftType, Greed } from './sim/types';
 import { Scene } from './render/scene';
 import { sound } from './sound';
+import { promptInstall, setupInstall } from './install';
 import { morph } from './ui/morph';
 import { bannerText, modalView, panelView, tabsView, topView, type Tab, type UiState } from './ui/views';
 
@@ -100,6 +101,8 @@ const actions: Record<string, (arg: string) => void> = {
   greed: (arg) => (state.greed = arg as Greed),
   zone: (arg) => (state.zone = Math.max(0, Math.min(state.zoneMax, state.zone + Number(arg)))),
   hunt: () => startHunt(state),
+  fast: () => (state.fast = !state.fast),
+  install: () => void promptInstall(),
   unlock: () => sound.play(unlockTile(state, ui.tile) ? 'unlock' : 'error'),
   build: (arg) => {
     const upgrade = state.tiles[ui.tile].building !== null;
@@ -219,6 +222,7 @@ document.addEventListener('click', (event) => {
 });
 
 async function main(): Promise<void> {
+  setupInstall(refresh);
   welcomeBack();
   refresh();
   const scene = new Scene();
@@ -241,7 +245,7 @@ async function main(): Promise<void> {
     pending += dt;
     const events: GameEvent[] = [];
     while (pending >= balance.tick) {
-      events.push(...step(state, balance.tick));
+      events.push(...tick(state, balance.tick));
       pending -= balance.tick;
     }
     sinceUi += dt;

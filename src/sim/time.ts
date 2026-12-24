@@ -62,12 +62,16 @@ function rest(state: GameState, seconds: number): void {
 }
 
 /** `safe` : en l'absence du joueur, la jauge ne dépasse pas le plafond et la bête ne se réveille pas. */
-export function step(state: GameState, dt: number, safe = false): GameEvent[] {
+export function step(state: GameState, dt: number, safe = false, combatOnly = false): GameEvent[] {
   const events: GameEvent[] = [];
-  rest(state, dt);
-  if (!safe) state.clock += dt;
+  // Le pas supplémentaire du ×2 n'avance que le combat, pas le village.
+  if (!combatOnly) {
+    rest(state, dt);
+    if (!safe) state.clock += dt;
+  }
   const hunt = state.hunt;
   if (!hunt) {
+    if (combatOnly) return events;
     state.gauge = Math.max(0, state.gauge - balance.gauge.decayPerSecond * creature(state).decay * (1 + talent(state, 'decay')) * dt);
     return events;
   }
@@ -80,6 +84,15 @@ export function step(state: GameState, dt: number, safe = false): GameEvent[] {
     return events;
   }
   stepHunt(state, dt, events);
+  return events;
+}
+
+export const fastUnlocked = (state: GameState): boolean => state.awakenings > 0;
+
+/** Un pas de jeu actif, avec le combat doublé si le ×2 est enclenché. */
+export function tick(state: GameState, dt: number): GameEvent[] {
+  const events = step(state, dt);
+  if (state.fast && fastUnlocked(state) && state.hunt) events.push(...step(state, dt, false, true));
   return events;
 }
 

@@ -108,6 +108,8 @@ export interface GameState {
   /** Heure (ms) de la dernière présence, tenue par l'interface. */
   lastSeen: number;
   hunt: Hunt | null;
+  /** Combats en vitesse ×2 (débloqué au premier réveil). */
+  fast?: boolean;
   report: Report | null;
   awakening: AwakeningReport | null;
   offline: OfflineReport | null;
