@@ -104,7 +104,7 @@ function huntView(s: GameState): string {
     })
     .join('');
   const zone = zones[hunt ? hunt.zone : s.zone];
-  const zoneRow = `<div class="row zone">${button('zone', '◀', { arg: '-1', disabled: !!hunt || s.zone === 0 })}<div>${zone.name}<small>Boss : ${zone.boss}</small></div>${button('zone', '▶', { arg: '1', disabled: !!hunt || s.zone >= s.zoneMax })}</div>`;
+  const zoneRow = `<div class="row zone">${button('zone', '◀', { arg: '-1', disabled: !!hunt || s.zone === 0 })}<div>${zone.name}<small>Boss : ${zone.boss}${(hunt ? hunt.zone : s.zone) === s.zoneMax && s.zoneMax < zones.length - 1 ? ` · vaincu ${s.zoneWins ?? 0}/${balance.hunt.bossWinsPerZone} pour ouvrir la suite` : ''}</small></div>${button('zone', '▶', { arg: '1', disabled: !!hunt || s.zone >= s.zoneMax })}</div>`;
   let go: string;
   if (hunt) {
     const boss = hunt.enemies.find((e) => e.type === 'boss' || e.type.startsWith('reve-'));

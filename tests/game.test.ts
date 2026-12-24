@@ -26,8 +26,18 @@ describe('combat', () => {
       expect(events.some((e) => e.kind === kind)).toBe(true);
     }
     expect(s.report?.outcome).toBe('victoire');
-    expect(s.zoneMax).toBe(1);
+    expect(s.zoneMax).toBe(0); // il faut trois victoires
     expect(s.zone).toBe(0); // la zone suivante reste au choix du joueur
+  });
+
+  it('la zone suivante s’ouvre à la troisième victoire contre le boss', () => {
+    const s = newGame(3);
+    for (let i = 1; i <= 3; i++) {
+      for (const h of s.heroes) h.hp = 1;
+      hunt(s);
+      expect(s.zoneMax).toBe(i === 3 ? 1 : 0);
+    }
+    expect(s.zoneWins).toBe(0);
   });
 
   it('une défaite ne rapporte que la moitié du butin', () => {
@@ -59,8 +69,8 @@ describe('récolte et jauge', () => {
     expect(n.total).toBeGreaterThan(p.total);
     expect(g.total).toBeGreaterThan(n.total);
     expect(p.gauge).toBeCloseTo(2, 0);
-    expect(n.gauge).toBeCloseTo(5, 0);
-    expect(g.gauge).toBeCloseTo(12, 0);
+    expect(n.gauge).toBeCloseTo(4, 0);
+    expect(g.gauge).toBeCloseTo(8, 0);
   });
 
   it('la jauge redescend au repos, deux fois plus vite sur la baleine', () => {

@@ -110,6 +110,8 @@ export interface GameState {
   hunt: Hunt | null;
   /** Combats en vitesse ×2 (débloqué au premier réveil). */
   fast?: boolean;
+  /** Victoires contre le boss de la dernière zone ouverte. */
+  zoneWins?: number;
   /** Bâtiments déjà débloqués : un déblocage ne se reperd pas. */
   unlocked?: BuildingType[];
   report: Report | null;

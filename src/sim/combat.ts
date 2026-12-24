@@ -266,7 +266,10 @@ function endHunt(state: GameState, defeated: boolean, events: GameEvent[]): void
         state.counters.bossZones.push(hunt.zone);
         state.talentPoints += talents.firstBossPoints;
       }
-      if (hunt.zone === state.zoneMax && state.zoneMax < zones.length - 1) {
+      const frontier = hunt.zone === state.zoneMax && state.zoneMax < zones.length - 1;
+      if (frontier) state.zoneWins = (state.zoneWins ?? 0) + 1;
+      if (frontier && state.zoneWins! >= balance.hunt.bossWinsPerZone) {
+        state.zoneWins = 0;
         state.zoneMax++;
         state.counters.bestZone = Math.max(state.counters.bestZone, state.zoneMax + 1);
         report.newZone = true;

@@ -34,6 +34,7 @@ export function awaken(state: GameState): void {
   state.gauge = 0;
   state.zone = 0;
   state.zoneMax = 0;
+  state.zoneWins = 0;
   state.greed = 'prudent';
   state.hunt = null;
   state.report = null;

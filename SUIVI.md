@@ -36,4 +36,5 @@
   berceuse à 50 % de réveil ; lanterne et fontaine aux zones 2 et 3 ; observatoire après le premier réveil.
   Un bâtiment posé ou débloqué le reste.
 - Audit du 24/12 (`tools/audit.test.ts`) : la jauge redescend désormais de 1 toutes les 100 s (au lieu de 10 s),
-  et de 4 par heure d'absence en prudent (au lieu de 20). Autres réglages proposés à Mycs, en attente.
+  et de 4 par heure d'absence en prudent (au lieu de 20). Puis, avec l'accord de Mycs :
+  3 victoires sur le boss pour ouvrir une zone, 12 poussières par boss, berceuse toutes les 3 min, jauge +2 / +4 / +8.

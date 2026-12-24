@@ -32,7 +32,7 @@
     }
   ],
   "rewards": {
-    "bossStardust": 30,
+    "bossStardust": 12,
     "awakeningStardust": 150,
     "dreamStardust": 150,
     "dreamPearls": 3,
@@ -68,7 +68,7 @@
     "seve": 20,
     "calm": 8,
     "calmPerLevel": 4,
-    "cooldown": 60
+    "cooldown": 180
   },
   "bestiary": {
     "milestones": [
