@@ -3,7 +3,7 @@ import { Application, Assets, Container, Graphics, Sprite, Text, type Texture } 
 import { balance, heroDef } from '../sim/data';
 import { creature, retreating } from '../sim/game';
 import type { GameEvent, GameState } from '../sim/types';
-import { art, buildingArt } from './art';
+import { art } from './art';
 import { VillageView, type VillageHandlers } from './village';
 
 interface Actor {
@@ -26,8 +26,6 @@ export class Scene {
   private beast!: Sprite;
   private eyesClosed!: Sprite;
   private eyesOpen!: Sprite;
-  private village = new Container();
-  private villageKey = '';
   private actorLayer = new Container();
   private fxLayer = new Container();
   private heroes = new Map<string, Actor>();
@@ -36,9 +34,6 @@ export class Scene {
   private time = 0;
 
   private village2!: VillageView;
-  /** Appui sur un bâtiment de l'écran principal. */
-  onOpenVillage = (): void => {};
-
   setHandlers(handlers: VillageHandlers): void {
     this.village2.handlers = handlers;
   }
@@ -62,14 +57,11 @@ export class Scene {
     this.eyesClosed = this.sprite('eyes-closed', 0.5, 0.5);
     this.eyesOpen = this.sprite('eyes-open', 0.5, 0.5);
     this.actorLayer.sortableChildren = true;
-    this.world.addChild(this.beast, this.eyesClosed, this.eyesOpen, this.village, this.actorLayer, this.fxLayer);
+    this.world.addChild(this.beast, this.eyesClosed, this.eyesOpen, this.actorLayer, this.fxLayer);
     this.app.stage.addChild(this.world);
     this.village2 = new VillageView(this.textures);
     this.village2.root.visible = false;
     this.app.stage.addChild(this.village2.root);
-    this.village.eventMode = 'static';
-    this.village.cursor = 'pointer';
-    this.village.on('pointertap', () => this.onOpenVillage());
   }
 
   private sprite(name: string, ax: number, ay: number): Sprite {
@@ -102,25 +94,6 @@ export class Scene {
     text.position.set(x, y);
     this.fxLayer.addChild(text);
     this.floating.push({ text, life: 0.9 });
-  }
-
-  private buildVillage(state: GameState, width: number, height: number): void {
-    const key = JSON.stringify(state.tiles) + width + 'x' + height;
-    if (key === this.villageKey) return;
-    this.villageKey = key;
-    for (const child of this.village.removeChildren()) child.destroy({ children: true });
-    const size = Math.min(width / 9, height * 0.09);
-    // Aperçu du village sur le dos de la bête : seuls les bâtiments sont montrés.
-    state.tiles
-      .flatMap((t) => (t.building ? [t.building] : []))
-      .slice(0, 12)
-      .forEach((building, i) => {
-        const col = i % 6;
-        const sprite = this.sprite(buildingArt(building.type, building.level), 0.5, 0.93);
-        sprite.width = sprite.height = size * (1 + Math.min(building.level, 6) * 0.04);
-        sprite.position.set(width * (0.17 + col * 0.132), height * (i < 6 ? 0.6 : 0.7) + Math.abs(col - 2.5) * size * 0.14);
-        this.village.addChild(sprite);
-      });
   }
 
   render(state: GameState, events: GameEvent[], dt: number, view: { village: boolean; selected: number }): void {
@@ -167,8 +140,6 @@ export class Scene {
       this.village2.root.position.copyFrom(this.world.position);
       this.village2.update(state, view.selected, width, height);
     }
-    this.buildVillage(state, width, height);
-    this.village.y = -breath * 3;
     this.renderActors(state, events, dt, width, height);
 
     for (const f of this.floating) {

@@ -249,10 +249,6 @@ async function main(): Promise<void> {
   const scene = new Scene();
   await scene.init($('stage'));
   scene.setHandlers(villageHandlers);
-  scene.onOpenVillage = () => {
-    actions.tab('village');
-    refresh();
-  };
 
   let last = performance.now();
   let pending = 0;
