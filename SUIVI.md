@@ -10,7 +10,6 @@
 
 ## En cours
 - Essai par Mycs sur téléphone.
-- Sons encore muets (coups, construction, victoire…) : en attente des bruitages à reprendre de Sub-Zero Abyss.
 
 ## À faire
 - Ajuster l'équilibrage après l'essai.
