@@ -48,6 +48,7 @@ function refresh(): void {
   morph($('panel'), panelView(state, ui));
   morph($('tabs'), tabsView(state, ui));
   $('app').classList.toggle('night', isNight(state));
+  $('app').classList.toggle('in-village', ui.tab === 'village');
   const modal = $('modal');
   const content = modalView(state, ui);
   modal.hidden = !content;

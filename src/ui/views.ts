@@ -39,10 +39,9 @@ const button = (act: string, label: string, opts: { arg?: string; disabled?: boo
   `<button class="${opts.cls ?? ''}" data-act="${act}" data-arg="${opts.arg ?? ''}" ${opts.disabled ? 'disabled' : ''}>${label}</button>`;
 
 export function topView(s: GameState): string {
-  const cells = RESOURCE_IDS.map(
-    (r) => `<span>${resources[r].icon} ${Math.floor(s.resources[r])}<small>${resources[r].name}</small></span>`,
-  ).join('');
-  const rare = `<span>✨ ${s.stardust}<small>Poussière</small></span><span>🔮 ${s.pearls}<small>Perles</small></span>`;
+  const icon = (name: string) => `<img src="${art[`icon-${name}`]}" alt="">`;
+  const cells = RESOURCE_IDS.map((r) => `<span>${icon(r)} ${Math.floor(s.resources[r])}<small>${resources[r].name}</small></span>`).join('');
+  const rare = `<span>${icon('poussiere')} ${s.stardust}<small>Poussière</small></span><span>${icon('perle')} ${s.pearls}<small>Perles</small></span>`;
   const { shiver, quake, eye, max } = balance.gauge;
   const marks = [shiver, quake, eye].map((m) => `<b style="left:${(m / max) * 100}%"></b>`).join('');
   return `<div class="res">${cells}${rare}</div><div class="gauge"><i style="width:${s.gauge}%"></i>${marks}<em>Réveil ${Math.floor(s.gauge)} %</em></div>`;
@@ -287,10 +286,22 @@ ${button('close', 'Reconstruire', { cls: 'go' })}</div>`;
   }
   if (ui.pulls.length) {
     const best = [...RARITY_IDS].reverse().find((r) => ui.pulls.some((p) => p.rarity === r))!;
+    const star = ui.pulls.find((p) => p.rarity === best)!;
     const cards = ui.pulls
-      .map((p, i) => `<div class="pull ${p.rarity}" style="animation-delay:${1.5 + i * 0.12}s"><img src="${art[`hero-${p.id}`]}" alt=""><b>${heroDef(p.id).name}</b><small>${gacha.rarities[p.rarity].name}</small><small>${{ nouveau: 'Nouvelle !', 'étoile': '+1 ★', 'poussière': `✨ +${gacha.refund}` }[p.result]}</small></div>`)
+      .map((p, i) => `<div class="pull" style="background-image:url('${art[`frame-${p.rarity}`]}');animation-delay:${1.9 + i * 0.1}s"><img src="${art[`hero-${p.id}`]}" alt=""><b class="${p.rarity}">${heroDef(p.id).name}</b><small>${gacha.rarities[p.rarity].name}</small><small>${{ nouveau: 'Nouvelle !', 'étoile': '+1 ★', 'poussière': `✨ +${gacha.refund}` }[p.result]}</small></div>`)
       .join('');
-    return `<div class="card summon" style="background-image:url('${art['village-fond']}')"><div class="sky ${best}"><img class="speck" src="${art.grain}" alt=""><i class="burst"></i></div><div class="pulls">${cards}</div>${button('close', 'Continuer', { cls: 'go' })}</div>`;
+    const layer = (cls: string, name: string) => `<img class="${cls}" src="${art[name]}" alt="">`;
+    // Le grain tombe dans le nid de poils, puis la fée la plus rare en sort.
+    const stage = [
+      layer('nest', 'summon-nest-back'),
+      layer('burst', `summon-burst-${best}`),
+      layer('fairy', `hero-${star.id}`),
+      layer('nest', 'summon-nest-front'),
+      layer('trail', `summon-trail-${best}`),
+      layer('speck', `summon-dust-${best}`),
+      layer('puff', 'summon-puff'),
+    ].join('');
+    return `<div class="card summon" style="background-image:url('${art['village-fond']}')"><div class="sky">${stage}</div><div class="pulls">${cards}</div>${button('close', 'Continuer', { cls: 'go' })}</div>`;
   }
   return '';
 }

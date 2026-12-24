@@ -85,14 +85,20 @@ textarea { width: 100%; height: 56px; border-radius: 10px; border: 0; background
 .node b { display: block; color: #ffd166; letter-spacing: 2px; }
 .node.on { background: #4a3894; }
 .card.summon { background-size: cover; background-position: center; }
-.sky { position: relative; height: 110px; --glow: #ffffff; }
-.sky.rare { --glow: #6fd0ff; }
-.sky.epique { --glow: #d59bff; }
-.sky.legendaire { --glow: #ffd166; }
-.speck { position: absolute; left: calc(50% - 24px); top: 56px; width: 48px; height: 48px; filter: drop-shadow(0 0 10px var(--glow)); animation: fall 1.2s cubic-bezier(.45, 0, .7, 1) both, gone .3s 1.3s forwards; }
-.burst { position: absolute; left: calc(50% - 60px); top: 20px; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(var(--glow), transparent 68%); opacity: 0; animation: burst .7s 1.2s ease-out; }
-.summon .pull { animation: hatch .45s both; background: #120b2ecc; }
-@keyframes fall { from { transform: translate(-40px, -180px) rotate(-200deg); opacity: 0; } 30% { opacity: 1; transform: translate(25px, -120px) rotate(-90deg); } to { transform: none; } }
-@keyframes gone { to { opacity: 0; transform: scale(2); } }
-@keyframes burst { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
+.sky { position: relative; height: 170px; margin-bottom: 8px; }
+.sky img { position: absolute; left: 50%; translate: -50% 0; }
+.sky .nest { width: 220px; bottom: 0; }
+.sky .fairy { width: 80px; bottom: 34px; animation: rise .6s 1.1s cubic-bezier(.3, 1.6, .5, 1) both; }
+.sky .speck { width: 52px; bottom: 36px; animation: fall .9s cubic-bezier(.5, 0, .9, .6) both, gone .25s .9s forwards; }
+.sky .trail { width: 40px; height: 160px; bottom: 58px; animation: fall .9s cubic-bezier(.5, 0, .9, .6) both, gone .2s .85s forwards; }
+.sky .puff { width: 160px; bottom: 20px; opacity: 0; animation: puff .7s .9s ease-out; }
+.sky .burst { width: 190px; bottom: -20px; opacity: 0; animation: burst 1.2s .9s ease-out; }
+.summon .pull { animation: hatch .45s both; background-color: #120b2ecc; background-size: 100% 100%; border-radius: 12px; padding: 10px 4px; }
+@keyframes fall { from { transform: translateY(-190px); opacity: 0; } 25% { opacity: 1; } to { transform: none; } }
+@keyframes gone { to { opacity: 0; } }
+@keyframes puff { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+@keyframes burst { from { transform: scale(.2) rotate(0); opacity: 1; } 70% { opacity: .8; } to { transform: scale(1.3) rotate(40deg); opacity: 0; } }
+@keyframes rise { from { transform: translateY(40px) scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes hatch { from { transform: scale(0); opacity: 0; } 70% { transform: scale(1.12); } to { transform: none; opacity: 1; } }
+.res img { width: 17px; height: 17px; vertical-align: -3px; }
+#app.in-village #banner { display: none; }

@@ -1,18 +1,20 @@
 # Suivi du Dormeur
 
 ## Fait
-- Phase 1 (idées 1 à 16) : prototype jouable.
-- Phase 2 (idées 17 à 31) : absence (8 h max, sans réveil), capsules (4 raretés, garanties, étoiles), caractères,
-  greffes et surcharge, rêves, nuit de rêve, 3 créatures, bestiaire, observatoire, berceuse, liens d'amitié.
-- Les sauvegardes de la phase 1 sont reprises.
+- Phase 1 (idées 1 à 16) et phase 2 (idées 17 à 31).
+- Thème féerique (demande du 24/12) : 24 fées, invocation par un grain de poussière dans les poils,
+  10 mobs, 5 zones, arbre des talents, objectifs, village de gestion (16 cases, déplacer, démolir,
+  niveaux 1 à 10, production), dessins définitifs (`src/assets/v2/`), musiques et sons (`src/audio/`).
+- Les sauvegardes précédentes sont reprises.
 - En ligne sur https://mycslelaphein.github.io/Le-Dormeur/
 
 ## En cours
-- Essai de la phase 2 par Mycs sur téléphone.
+- Essai par Mycs sur téléphone.
+- Sons encore muets (coups, construction, victoire…) : en attente des bruitages à reprendre de Sub-Zero Abyss.
 
 ## À faire
 - Ajuster l'équilibrage après l'essai.
-- Phase 3 (idées 32 à 36 : style, sons, tutoriel, PC, rythme) : seulement après l'accord de Mycs.
+- Reste de la phase 3 : tutoriel, version PC, rythme (idées 34 à 36).
 - Phase 4 (en ligne) seulement sur demande.
 
 ## Décisions
@@ -21,8 +23,10 @@
 - Au réveil : niveaux de bâtiments et ressources divisés par deux, héros et cases gardés.
 - Les chasses se relancent à la main. La zone suivante s'ouvre après le boss, au choix.
 - Une absence de plus d'une minute (page fermée ou en arrière-plan) donne les gains hors ligne.
-- Capsules : poussière d'étoiles gagnée en jeu (boss 30, rêve 150, réveil 150, absence 20/h). Aucun argent réel.
+- Invocation : poussière d'étoiles gagnée en jeu (boss 30, rêve 150, réveil 150, absence 20/h). Aucun argent réel.
 - Garanties : Rare ou mieux en 10 tirages, Épique ou mieux en 30.
 - Greffes : 2 sans risque, la 3e rend le héros incontrôlable. La 1re victoire contre un boss en donne une.
 - Rêve disponible toutes les 5 chasses ; nuit de rêve 2 min toutes les 10 min de jeu.
 - Publication à chaque mise à jour de `main` (branche créée à la demande de Mycs).
+- Talents : 1 point toutes les 8 chasses, 1 au premier boss de chaque zone, 2 par réveil, plus les objectifs.
+- Démolir rend la moitié des ressources dépensées ; déplacer est gratuit.
