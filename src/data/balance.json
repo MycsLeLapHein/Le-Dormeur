@@ -7,7 +7,8 @@
     "maxEnemies": 4,
     "defeatLootKept": 0.5,
     "minHpToJoin": 0.2,
-    "bossWinsPerZone": 3
+    "bossWinsPerZone": 3,
+    "enemyArrival": 1.2
   },
   "greed": {
     "prudent": {

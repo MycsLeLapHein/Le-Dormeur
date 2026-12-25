@@ -171,3 +171,18 @@ describe('sauvegarde', () => {
     expect(() => parseSave('{"version":1}')).toThrow();
   });
 });
+
+describe('arrivée des monstres', () => {
+  it('personne ne frappe un monstre qui n’est pas encore entré', () => {
+    const s = newGame(1);
+    startHunt(s);
+    let first = -1;
+    let seen = -1;
+    for (let i = 0; i < 100 && first < 0; i++) {
+      const events = step(s, 0.1);
+      if (seen < 0 && s.hunt!.enemies.length > 0) seen = i;
+      if (events.some((e) => e.kind === 'attack' || e.kind === 'hurt')) first = i;
+    }
+    expect(first - seen).toBeGreaterThanOrEqual(11);
+  });
+});

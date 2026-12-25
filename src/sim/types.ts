@@ -37,6 +37,8 @@ export interface Enemy {
   dmg: number;
   cooldown: number;
   abilityCooldown: number;
+  /** Secondes avant d'être en place : ni cible ni attaquant tant que le joueur ne l'a pas vu entrer. */
+  arriving?: number;
 }
 export interface Hunt {
   time: number;

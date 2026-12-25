@@ -233,8 +233,10 @@ export class Scene {
       }
       const x = big ? width * 0.8 : width * (0.62 + (i % 2) * 0.16 + (i > 1 ? 0.06 : 0));
       const y = big ? ground + 16 * unit : ground + ((i % 3) - 1) * 30 * unit;
-      const glide = Math.min(1, dt * 6);
-      this.place(actor, actor.root.x + (x - actor.root.x) * glide + actor.lunge * 40 * unit, y, -1, dt);
+      // Entrée par la droite, calée sur la simulation : les fées attendent qu'il soit en place.
+      const from = x + (width + size - x) * ((e.arriving ?? 0) / balance.hunt.enemyArrival);
+      const glide = Math.min(1, dt * 14);
+      this.place(actor, actor.root.x + (from - actor.root.x) * glide + actor.lunge * 40 * unit, y, -1, dt);
       this.bar(actor, e.hp / e.maxHp, 0xff6b7a);
     });
 

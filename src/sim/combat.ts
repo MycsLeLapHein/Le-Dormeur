@@ -40,7 +40,7 @@ function spawn(state: GameState, type: string): void {
   const def = enemies[type];
   const scale = enemyScale(state, hunt.zone, hunt.greed);
   const maxHp = Math.round(def.hp * scale.hp * creature(state).enemyHp);
-  hunt.enemies.push({ uid: hunt.nextUid++, type, hp: maxHp, maxHp, dmg: def.dmg * scale.dmg, cooldown: enemyAttackEvery, abilityCooldown: 5 });
+  hunt.enemies.push({ uid: hunt.nextUid++, type, hp: maxHp, maxHp, dmg: def.dmg * scale.dmg, cooldown: enemyAttackEvery, abilityCooldown: 5, arriving: balance.hunt.enemyArrival });
 }
 
 export function lootMultiplier(state: GameState, greed: Greed, zone: number, harvester: number): number {
@@ -49,6 +49,8 @@ export function lootMultiplier(state: GameState, greed: Greed, zone: number, har
 }
 /** Meilleur bonus de récolteur parmi les héros donnés. */
 export const harvesterBonus = (ids: string[]): number => Math.max(0, ...ids.map((id) => heroes.find((h) => h.id === id)?.harvestBonus ?? 0));
+
+const present = (e: Enemy) => e.hp > 0 && !e.arriving;
 
 const isBoss = (type: string) => type === 'boss' || type.startsWith('reve-');
 
@@ -82,7 +84,7 @@ const weakest = (fighters: Fighter[]) => fighters.filter((f) => f.hp > 0).sort((
 
 /** Les greffes passent avant le caractère pour le choix de la cible. */
 function chooseTarget(state: GameState, f: Fighter): Enemy | undefined {
-  const alive = state.hunt!.enemies.filter((e) => e.hp > 0);
+  const alive = state.hunt!.enemies.filter(present);
   if (alive.length === 0) return undefined;
   if (f.grafts.includes('nerf')) return pick(state, alive);
   const byHp = () => [...alive].sort((a, b) => a.hp - b.hp);
@@ -107,13 +109,13 @@ function heroTurn(state: GameState, f: Fighter, dt: number, events: GameEvent[])
   const berserk = overloaded(f.grafts);
   const amountOf = (base: number) => base * heroScale(state, f.id) * (1 + talent(state, 'heal'));
 
-  if (f.spellCooldown <= 0 && !berserk && hunt.enemies.some((e) => e.hp > 0) && (!hiding || def.spell.kind === 'rain')) {
+  if (f.spellCooldown <= 0 && !berserk && hunt.enemies.some(present) && (!hiding || def.spell.kind === 'rain')) {
     const { kind, power, cooldown, duration, name } = def.spell;
     f.spellCooldown = cooldown * (1 - talent(state, 'spell'));
     events.push({ kind: 'spell', from: f.id, name });
     if (kind === 'shield') f.shield = duration ?? 0;
     if (kind === 'strike') strike(state, f, chooseTarget(state, f)!, f.atk * power, events);
-    if (kind === 'net') for (const e of hunt.enemies) strike(state, f, e, f.atk * power, events);
+    if (kind === 'net') for (const e of hunt.enemies.filter(present)) strike(state, f, e, f.atk * power, events);
     if (kind === 'rain') for (const ally of hunt.fighters) if (ally.hp > 0) heal(ally, amountOf(def.heal ?? 0) * power, events);
   }
 
@@ -155,7 +157,7 @@ function duo(state: GameState, dt: number, events: GameEvent[]): void {
   hunt.duoIn -= dt;
   if (hunt.duoIn > 0) return;
   const free = hunt.fighters.filter((f) => f.hp > 0 && f.asleep <= 0 && !retreating(f));
-  const target = hunt.enemies.find((e) => e.hp > 0);
+  const target = hunt.enemies.find(present);
   if (!target) return;
   for (const a of free) {
     const b = free.find((o) => o !== a && (state.bonds[bondKey(a.id, o.id)] ?? 0) >= traits.bond.hunts);
@@ -195,6 +197,10 @@ function ability(state: GameState, e: Enemy, dt: number, events: GameEvent[]): v
 }
 
 function enemyTurn(state: GameState, e: Enemy, dt: number, events: GameEvent[]): void {
+  if (e.arriving) {
+    e.arriving = Math.max(0, e.arriving - dt);
+    return;
+  }
   ability(state, e, dt, events);
   e.cooldown -= dt;
   if (e.cooldown > 0) return;

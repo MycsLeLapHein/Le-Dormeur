@@ -1,4 +1,5 @@
 [
+  { "version": "0.8.0", "date": "26/12/2026", "changes": ["Les monstres entrent à l’écran avant que les fées et eux puissent attaquer"] },
   { "version": "0.7.0", "date": "26/12/2026", "changes": ["Message « redémarrez le jeu » plus clair et vérifié chaque minute", "Annonce de la nouvelle version au lancement après une mise à jour"] },
   { "version": "0.6.0", "date": "26/12/2026", "changes": ["La version du jeu et les correctifs s’affichent dans « Plus »"] },
   { "version": "0.5.0", "date": "25/12/2026", "changes": ["Zones sans fin avec une difficulté progressive", "Difficulté ajustée selon vos victoires et défaites", "Puissance de l’équipe et puissance conseillée", "Soins et boucliers renforcés comme les attaques", "Le réveil rend les fées plus fortes et garde une partie des zones", "Bâtiments jusqu’au niveau 25"] },
