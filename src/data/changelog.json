@@ -1,0 +1,8 @@
+[
+  { "version": "0.6.0", "date": "26/12/2026", "changes": ["La version du jeu et les correctifs s’affichent dans « Plus »"] },
+  { "version": "0.5.0", "date": "25/12/2026", "changes": ["Zones sans fin avec une difficulté progressive", "Difficulté ajustée selon vos victoires et défaites", "Puissance de l’équipe et puissance conseillée", "Soins et boucliers renforcés comme les attaques", "Le réveil rend les fées plus fortes et garde une partie des zones", "Bâtiments jusqu’au niveau 25"] },
+  { "version": "0.4.0", "date": "24/12/2026", "changes": ["Menus du bas toujours visibles après un rechargement", "La jauge de réveil redescend beaucoup plus lentement", "Équilibrage des zones, de la poussière et de la berceuse"] },
+  { "version": "0.3.0", "date": "24/12/2026", "changes": ["Bête plus grosse, fées plus grandes et plus mobiles", "Effets visuels des sorts", "Combats ×2 après le premier réveil", "Installation depuis le navigateur et message de mise à jour", "Bâtiments débloqués au fil de la partie"] },
+  { "version": "0.2.0", "date": "24/12/2026", "changes": ["Fées, mobs, talents, objectifs et village dans les poils", "Nouveaux dessins, musiques et bruitages"] },
+  { "version": "0.1.0", "date": "23/12/2026", "changes": ["Première version : chasses, village, invocations, rêves et réveils"] }
+]

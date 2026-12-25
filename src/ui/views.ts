@@ -1,4 +1,5 @@
 // Les écrans du panneau du bas et les fenêtres, en HTML. Aucune règle de jeu ici.
+import changelog from '../data/changelog.json';
 import { balance, buildings, enemies, gacha, greeds, heroDef, heroes, maxBuildingLevel, talents, traits, world, zoneInfo, BUILDING_IDS, GRAFT_IDS, RARITY_IDS, RESOURCE_IDS, resources } from '../sim/data';
 import {
   bestiaryStars, bondKey, buildingCost, buildingLevels, canPay, canSing, creature, dominantBuilding, dreamReady, harvesterBonus, heroLevel,
@@ -244,6 +245,13 @@ function capsuleView(s: GameState): string {
 <p class="hint">Garanti : Rare ou mieux dans ${gacha.pity.rare - s.pity.rare} tirage(s), Épique ou mieux dans ${gacha.pity.epique - s.pity.epique}.<br>Un doublon donne une étoile (+${percent(gacha.statPerStar)}).</p><table class="rates">${rates}</table>`;
 }
 
+function versionView(): string {
+  const entry = (v: (typeof changelog)[number]) =>
+    `<p class="hint"><b>Version ${v.version}</b> · ${v.date}</p><ul class="hint changes">${v.changes.map((c) => `<li>${c}</li>`).join('')}</ul>`;
+  const [latest, ...older] = changelog;
+  return `${entry(latest)}<details><summary class="hint">Versions précédentes</summary>${older.map(entry).join('')}</details>`;
+}
+
 function moreView(s: GameState, ui: UiState): string {
   const here = creature(s);
   const foes = Object.entries(s.kills)
@@ -273,7 +281,8 @@ function moreView(s: GameState, ui: UiState): string {
 <div class="row">${button('pick', 'Importer un fichier')}${button('paste', 'Importer le texte collé')}</div>
 <textarea id="save-text" placeholder="Collez ici une sauvegarde"></textarea>
 <p class="hint">${ui.message}</p>
-${button('reset', ui.confirmReset ? 'Toucher encore pour tout effacer' : 'Nouvelle partie', { cls: 'wide' })}`;
+${button('reset', ui.confirmReset ? 'Toucher encore pour tout effacer' : 'Nouvelle partie', { cls: 'wide' })}
+${versionView()}`;
 }
 
 export function panelView(s: GameState, ui: UiState): string {

@@ -124,3 +124,4 @@ textarea { width: 100%; height: 56px; border-radius: 10px; border: 0; background
 .power .facile { color: #7dffb0; }
 .power .équilibré { color: #ffd166; }
 .power .difficile { color: #ff8a9a; }
+.changes { padding-left: 18px; text-align: left; }

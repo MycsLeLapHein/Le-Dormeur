@@ -48,3 +48,4 @@
 - Bâtiments jusqu'au niveau 25 (prix adoucis après 10).
 - Simulation 8 h (prudent/normal) : zone 10 vers 45 min, 20 vers 2 h 30, 30 vers 6 h.
 - À voir : vrais objets d'équipement (non faits).
+- À chaque mise en ligne : ajouter la version et les correctifs en tête de `src/data/changelog.json` (affichés dans « Plus »).
