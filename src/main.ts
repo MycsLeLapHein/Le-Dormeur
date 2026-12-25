@@ -1,3 +1,4 @@
+import changelog from './data/changelog.json';
 import './style.css';
 import { balance, buildings } from './sim/data';
 import {
@@ -15,6 +16,8 @@ import { bannerText, modalView, panelView, tabsView, topView, type Tab, type UiS
 const SAVE_KEY = 'le-dormeur.save';
 const BACKUP_KEY = 'le-dormeur.save.illisible';
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+// Relevé avant toute sauvegarde : un nouveau joueur n’a pas de mise à jour à annoncer.
+const returning = localStorage.getItem(SAVE_KEY) !== null;
 const freshGame = () => newGame(Date.now());
 
 function load(): GameState {
@@ -195,6 +198,18 @@ const villageHandlers = {
 /** Annonce un bâtiment qui vient de se débloquer. */
 let known = { state, count: -1 };
 let toastTimer = 0;
+const VERSION_KEY = 'le-dormeur.version';
+/** Au premier lancement après une mise à jour, le dire et renvoyer vers « Plus ». */
+function announceVersion(): void {
+  const { version } = changelog[0];
+  const seen = localStorage.getItem(VERSION_KEY);
+  localStorage.setItem(VERSION_KEY, version);
+  if (seen === version || !returning) return;
+  $('toast').textContent = `✨ Jeu mis à jour en version ${version}. Détails dans « Plus ».`;
+  $('toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => ($('toast').hidden = true), 8000);
+}
 function announceUnlocks(): void {
   const list = state.unlocked ?? [];
   // Au chargement ou après un import, on n'annonce pas ce qui était déjà acquis.
@@ -244,6 +259,7 @@ document.addEventListener('click', (event) => {
 async function main(): Promise<void> {
   setupInstall(refresh);
   watchUpdates(() => ($('update').hidden = false));
+  announceVersion();
   welcomeBack();
   refresh();
   const scene = new Scene();

@@ -1,7 +1,7 @@
 // Signale qu'une nouvelle version du jeu a été mise en ligne.
 declare const __BUILD__: string;
 
-const EVERY = 2 * 60 * 1000;
+const EVERY = 60 * 1000;
 
 export function watchUpdates(found: () => void): void {
   if (!import.meta.env.PROD) return;
