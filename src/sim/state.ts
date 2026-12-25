@@ -1,5 +1,5 @@
 // Création d'une partie et calculs partagés par toute la simulation.
-import { balance, buildings, gacha, heroDef, heroes, talentNodes, traits, world, BUILDING_IDS, RESOURCE_IDS } from './data';
+import { balance, buildings, curve, gacha, heroDef, heroes, talentNodes, traits, world, BUILDING_IDS, RESOURCE_IDS } from './data';
 import type { BuildingType, GameState, GraftType, OwnedHero, Resources } from './types';
 
 export const noResources = (): Resources => ({ cristaux: 0, ecailles: 0, seve: 0 });
@@ -70,14 +70,19 @@ export const teamSize = (state: GameState): number => {
 const graftCount = (grafts: GraftType[], type: GraftType) => grafts.filter((g) => g === type).length;
 export const overloaded = (grafts: GraftType[]): boolean => grafts.length > traits.overload.stable;
 
+/** Ce qui renforce une fée, attaques, vie et sorts : niveau, étoiles et réveils traversés. */
+export function heroScale(state: GameState, id: string): number {
+  const stars = state.heroes.find((h) => h.id === id)?.stars ?? 1;
+  return levelFactor(state) * (1 + (stars - 1) * gacha.statPerStar) * (1 + state.awakenings * curve.awakeningHeroBonus);
+}
+
 export function heroStats(state: GameState, id: string): { maxHp: number; atk: number } {
   const def = heroDef(id);
   const owned = state.heroes.find((h) => h.id === id);
   const grafts = owned?.grafts ?? [];
-  const star = 1 + ((owned?.stars ?? 1) - 1) * gacha.statPerStar;
   const forge = 1 + buildingLevels(state, 'forge') * (buildings.forge.attackBonus ?? 0);
   const temper = def.temperament === 'courageux' ? traits.temperaments.courageux.atk : def.temperament === 'avare' ? traits.temperaments.avare.atk : 1;
-  const level = levelFactor(state) * star;
+  const level = heroScale(state, id);
   return {
     maxHp: Math.round(def.hp * level * (1 + talent(state, 'hp')) * (1 + graftCount(grafts, 'ecaille') * traits.grafts.ecaille.hp)),
     atk: def.atk * level * forge * temper * (1 + talent(state, 'atk')) * (1 + graftCount(grafts, 'oeil') * traits.grafts.oeil.atk),

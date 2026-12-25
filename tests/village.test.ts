@@ -28,7 +28,7 @@ describe('village de gestion', () => {
     const before = s.resources.cristaux;
     expect(demolish(s, 0)).toBe(true);
     expect(s.resources.cristaux).toBe(before + 25);
-    for (let i = 0; i < 20; i++) build(s, 0, 'forge');
+    for (let i = 0; i < 40; i++) { Object.assign(s.resources, rich().resources); build(s, 0, 'forge'); };
     expect(s.tiles[0].building?.level).toBe(maxBuildingLevel);
   });
 

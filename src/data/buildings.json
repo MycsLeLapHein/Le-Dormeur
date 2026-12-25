@@ -131,6 +131,6 @@
       }
     }
   },
-  "maxLevel": 10,
+  "maxLevel": 25,
   "demolishRefund": 0.5
 }

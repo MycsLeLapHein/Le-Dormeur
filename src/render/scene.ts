@@ -226,7 +226,7 @@ export class Scene {
       const big = e.type === 'boss' || e.type.startsWith('reve-');
       const size = (big ? (e.type === 'boss' ? 80 : 100) : 40) * unit;
       if (!actor) {
-        const zoneArt = e.type === 'boss' ? `enemy-boss-${hunt.zone + 1}` : `enemy-${e.type}`;
+        const zoneArt = e.type === 'boss' ? `enemy-boss-${(hunt.zone % 5) + 1}` : `enemy-${e.type}`;
         actor = this.actor(this.textures[zoneArt] ? zoneArt : `enemy-${e.type}`, size, size);
         actor.root.position.set(width + size, ground);
         this.foes.set(e.uid, actor);

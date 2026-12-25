@@ -1,4 +1,4 @@
-import { balance, buildingGrowth, buildings, demolishRefund, heroes, maxBuildingLevel, world, BUILDING_IDS, RESOURCE_IDS } from './data';
+import { balance, buildingGrowth, buildings, curve, demolishRefund, heroes, maxBuildingLevel, world, BUILDING_IDS, RESOURCE_IDS } from './data';
 import { buildingLevels, canPay, heroStats, noResources, ownedHero, pay, talent, teamSize } from './state';
 import type { BuildingType, GameState, Resources } from './types';
 
@@ -7,8 +7,12 @@ function scaled(cost: Partial<Resources>, factor: number): Resources {
   for (const r of RESOURCE_IDS) out[r] = Math.round((cost[r] ?? 0) * factor);
   return out;
 }
-export const buildingCost = (type: BuildingType, currentLevel: number): Resources =>
-  scaled(buildings[type].cost, buildingGrowth ** currentLevel);
+export function buildingCost(type: BuildingType, currentLevel: number): Resources {
+  // Passé le niveau 10, les prix montent moins vite pour que la progression continue.
+  const { fromLevel, factor } = curve.buildingLateGrowth;
+  const early = Math.min(currentLevel, fromLevel - 1);
+  return scaled(buildings[type].cost, buildingGrowth ** early * factor ** (currentLevel - early));
+}
 export function tileCost(state: GameState): Resources {
   const bought = state.tiles.filter((t) => t.unlocked).length - balance.tiles.start;
   return scaled(balance.tiles.cost, balance.tiles.costGrowth ** bought);

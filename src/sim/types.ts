@@ -112,6 +112,9 @@ export interface GameState {
   fast?: boolean;
   /** Victoires contre le boss de la dernière zone ouverte. */
   zoneWins?: number;
+  /** Ajustement automatique de la difficulté (1 par défaut) et série en cours. */
+  assist?: number;
+  streak?: number;
   /** Bâtiments déjà débloqués : un déblocage ne se reperd pas. */
   unlocked?: BuildingType[];
   report: Report | null;

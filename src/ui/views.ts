@@ -1,10 +1,10 @@
 // Les écrans du panneau du bas et les fenêtres, en HTML. Aucune règle de jeu ici.
-import { balance, buildings, enemies, gacha, greeds, heroDef, heroes, maxBuildingLevel, talents, traits, world, zones, BUILDING_IDS, GRAFT_IDS, RARITY_IDS, RESOURCE_IDS, resources } from '../sim/data';
+import { balance, buildings, enemies, gacha, greeds, heroDef, heroes, maxBuildingLevel, talents, traits, world, zoneInfo, BUILDING_IDS, GRAFT_IDS, RARITY_IDS, RESOURCE_IDS, resources } from '../sim/data';
 import {
   bestiaryStars, bondKey, buildingCost, buildingLevels, canPay, canSing, creature, dominantBuilding, dreamReady, harvesterBonus, heroLevel,
   heroStats, huntsBeforeDream, huntsBeforeWake, instantHealCost, isNight, lootMultiplier, lullabyCalm, nightChangeIn, overloaded,
   readyHeroes, summonCost, teamCount, teamSize, tileCost, type Pull,
-  buildingTotal, canLearn, fastUnlocked, isAvailable, demolishGain, harvestBonus, openQuests, questProgress,
+  advisedPower, assist, buildingTotal, canLearn, challenge, teamPower, fastUnlocked, isAvailable, demolishGain, harvestBonus, openQuests, questProgress,
 } from '../sim/game';
 import type { QuestDef } from '../sim/data';
 import { sound } from '../sound';
@@ -103,12 +103,17 @@ function huntView(s: GameState): string {
       return button('greed', `${name}<small>récolte ×${mult}</small><small>réveil +${Math.round(gauge * creature(s).gauge)}</small>`, { arg: g, cls: `greed${on}`, disabled: !!hunt });
     })
     .join('');
-  const zone = zones[hunt ? hunt.zone : s.zone];
-  const zoneRow = `<div class="row zone">${button('zone', '◀', { arg: '-1', disabled: !!hunt || s.zone === 0 })}<div>${zone.name}<small>Boss : ${zone.boss}${(hunt ? hunt.zone : s.zone) === s.zoneMax && s.zoneMax < zones.length - 1 ? ` · vaincu ${s.zoneWins ?? 0}/${balance.hunt.bossWinsPerZone} pour ouvrir la suite` : ''}</small></div>${button('zone', '▶', { arg: '1', disabled: !!hunt || s.zone >= s.zoneMax })}</div>`;
+  const zoneIndex = hunt ? hunt.zone : s.zone;
+  const zone = zoneInfo(zoneIndex);
+  const greed = hunt ? hunt.greed : s.greed;
+  const level = challenge(s, zoneIndex, greed);
+  const tune = assist(s) === 1 ? '' : ` · difficulté ${assist(s) > 1 ? '+' : '−'}${Math.round(Math.abs(assist(s) - 1) * 100)} %`;
+  const meter = `<p class="hint power">⚔️ Puissance ${teamPower(s)} · conseillée ${Math.round(advisedPower(zoneIndex, greed) * assist(s))} <b class="${level}">${level}</b>${tune}</p>`;
+  const zoneRow = `<div class="row zone">${button('zone', '◀', { arg: '-1', disabled: !!hunt || s.zone === 0 })}<div>${zone.name}<small>Boss : ${zone.boss}${zoneIndex === s.zoneMax ? ` · vaincu ${s.zoneWins ?? 0}/${balance.hunt.bossWinsPerZone} pour ouvrir la suite` : ''}</small></div>${button('zone', '▶', { arg: '1', disabled: !!hunt || s.zone >= s.zoneMax })}</div>`;
   let go: string;
   if (hunt) {
     const boss = hunt.enemies.find((e) => e.type === 'boss' || e.type.startsWith('reve-'));
-    const bossName = boss ? ` · ${boss.type === 'boss' ? zones[hunt.zone].boss : enemies[boss.type].name} !` : '';
+    const bossName = boss ? ` · ${boss.type === 'boss' ? zoneInfo(hunt.zone).boss : enemies[boss.type].name} !` : '';
     const loot = RESOURCE_IDS.map((r) => `${resources[r].icon} ${Math.round(hunt.loot[r])}`).join('  ');
     go = button('', `${hunt.dream ? 'Combat de rêve' : 'Chasse en cours'} ${Math.max(0, Math.ceil(balance.hunt.duration - hunt.time))} s${bossName}<small>${loot}</small>`, { cls: 'go', disabled: true });
   } else {
@@ -129,7 +134,7 @@ function huntView(s: GameState): string {
   const speed = fastUnlocked(s)
     ? button('fast', s.fast ? '⏩ ×2' : '▶ ×1', { cls: `speed${s.fast ? ' on' : ''}` })
     : button('', '🔒 ×2<small>1er réveil</small>', { cls: 'speed', disabled: true });
-  return `<p class="hint">${hint(s)}</p><div class="row">${buttons}</div><div class="row go-row">${go}${speed}</div>${reportView(s)}${next ? questRow(s, next) : ''}${extras}${zoneRow}${forecast(s)}`;
+  return `<p class="hint">${hint(s)}</p><div class="row">${buttons}</div><div class="row go-row">${go}${speed}</div>${meter}${reportView(s)}${next ? questRow(s, next) : ''}${extras}${zoneRow}${forecast(s)}`;
 }
 
 function villageView(s: GameState, ui: UiState): string {

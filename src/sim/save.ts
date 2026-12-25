@@ -1,4 +1,4 @@
-import { balance, heroes, BUILDING_IDS, GRAFT_IDS, RESOURCE_IDS, zones } from './data';
+import { balance, heroes, BUILDING_IDS, GRAFT_IDS, RESOURCE_IDS } from './data';
 import { newGame } from './state';
 import type { GameState } from './types';
 
@@ -38,7 +38,6 @@ export function parseSave(text: string): GameState {
   const ok =
     s?.version === 3 &&
     [s.seed, s.gauge, s.awakenings, s.zone, s.zoneMax, s.stardust, s.pearls, s.clock, s.huntsSinceDream, s.lullabyCooldown, s.bossKills, s.lastSeen].every(isNumber) &&
-    s.zoneMax < zones.length &&
     s.zone <= s.zoneMax &&
     s.greed in balance.greed &&
     RESOURCE_IDS.every((r) => isNumber(s.resources?.[r])) &&

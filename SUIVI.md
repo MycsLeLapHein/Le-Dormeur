@@ -38,3 +38,13 @@
 - Audit du 24/12 (`tools/audit.test.ts`) : la jauge redescend désormais de 1 toutes les 100 s (au lieu de 10 s),
   et de 4 par heure d'absence en prudent (au lieu de 20). Puis, avec l'accord de Mycs :
   3 victoires sur le boss pour ouvrir une zone, 12 poussières par boss, berceuse toutes les 3 min, jauge +2 / +4 / +8.
+
+## 25/12 : difficulté et progression (réglages dans `src/data/curve.json`)
+- Zones sans fin : les 5 paysages reviennent (II, III…), ennemis et butin montent selon une courbe.
+- Ajustement automatique : 2 défaites de suite −8 % (au plus −24 %), 3 victoires faciles +5 % (au plus +15 %, butin augmenté).
+- Puissance d'équipe et puissance conseillée affichées sur l'écran de chasse.
+- Soin et bouclier suivent niveau, étoiles et réveils, comme les attaques.
+- Réveil : fées +10 % définitifs, ennemis +8 % de vie (au lieu de 20 %), 60 % des zones ouvertes conservées.
+- Bâtiments jusqu'au niveau 25 (prix adoucis après 10).
+- Simulation 8 h (prudent/normal) : zone 10 vers 45 min, 20 vers 2 h 30, 30 vers 6 h.
+- À voir : vrais objets d'équipement (non faits).

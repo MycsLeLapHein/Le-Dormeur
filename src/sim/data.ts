@@ -8,6 +8,7 @@ import traitsJson from '../data/traits.json';
 import worldJson from '../data/world.json';
 import talentsJson from '../data/talents.json';
 import questsJson from '../data/quests.json';
+import curveJson from '../data/curve.json';
 import type { BuildingType, GraftType, Greed, Rarity, Resource, Resources, Temperament } from './types';
 
 export interface HeroDef {
@@ -82,6 +83,24 @@ export const heroes = heroesJson as HeroDef[];
 export const enemies = enemiesJson.types as Record<string, EnemyDef>;
 export const enemyAttackEvery = enemiesJson.attackEvery;
 export const zones = enemiesJson.zones;
+export const curve = curveJson;
+
+const ROMAN = ['', ' II', ' III', ' IV', ' V', ' VI', ' VII', ' VIII', ' IX', ' X'];
+/** Les zones ne s'arrêtent jamais : les cinq paysages reviennent, de plus en plus forts. */
+export function zoneInfo(index: number) {
+  const base = zones[index % zones.length];
+  const cycle = Math.floor(index / zones.length);
+  const mark = ROMAN[cycle] ?? ` ${cycle + 1}`;
+  const { enemy, loot } = curve;
+  return {
+    name: base.name + mark,
+    boss: base.boss + mark,
+    mix: base.mix,
+    /** Vie des parasites ; les dégâts montent un peu moins vite. */
+    power: 1 + enemy.linear * index + enemy.square * index * index,
+    loot: 1 + loot.linear * index + loot.square * index * index,
+  };
+}
 export const buildings = buildingsJson.types as Record<BuildingType, BuildingDef>;
 export const buildingGrowth = buildingsJson.costGrowth;
 export const resources = resourcesJson as Record<Resource, { name: string; icon: string }>;

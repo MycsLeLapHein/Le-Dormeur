@@ -162,8 +162,6 @@
   "zones": [
     {
       "name": "La Nuque",
-      "power": 1,
-      "loot": 1,
       "boss": "Tique-Reine",
       "mix": [
         "tique",
@@ -175,8 +173,6 @@
     },
     {
       "name": "L'Échine",
-      "power": 1.35,
-      "loot": 1.35,
       "boss": "Ver Ancien",
       "mix": [
         "tique",
@@ -189,8 +185,6 @@
     },
     {
       "name": "La Queue",
-      "power": 1.8,
-      "loot": 1.8,
       "boss": "Spore-Mère",
       "mix": [
         "ver",
@@ -203,8 +197,6 @@
     },
     {
       "name": "Les Oreilles",
-      "power": 2.4,
-      "loot": 2.4,
       "boss": "Puce Impériale",
       "mix": [
         "puce",
@@ -217,8 +209,6 @@
     },
     {
       "name": "La Crinière",
-      "power": 3.1,
-      "loot": 3.2,
       "boss": "Araignée Douairière",
       "mix": [
         "araignee",

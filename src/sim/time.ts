@@ -1,5 +1,5 @@
 // Le temps qui passe : jeu actif, grand réveil et absence.
-import { balance, buildings, greeds, talents, world, zones, GRAFT_IDS, RESOURCE_IDS } from './data';
+import { balance, buildings, curve, greeds, talents, world, zoneInfo, GRAFT_IDS, RESOURCE_IDS } from './data';
 import { stepHunt } from './combat';
 import { rememberUnlocks } from './village';
 import { creature, healRate, noResources, pick, random, harvestBonus, buildingTotal, talent } from './state';
@@ -32,9 +32,12 @@ export function awaken(state: GameState): void {
   const id = creature(state).id;
   if (!state.creaturesSeen.includes(id)) state.creaturesSeen.push(id);
   state.gauge = 0;
-  state.zone = 0;
-  state.zoneMax = 0;
+  // On ne repart pas de rien : une partie du chemin déjà ouvert reste acquise.
+  state.zoneMax = Math.floor(state.zoneMax * curve.awakeningKeptZones);
+  state.zone = state.zoneMax;
   state.zoneWins = 0;
+  state.assist = 1;
+  state.streak = 0;
   state.greed = 'prudent';
   state.hunt = null;
   state.report = null;
@@ -117,7 +120,7 @@ export function applyOffline(state: GameState, seconds: number): OfflineReport |
     state.report = null;
   }
   const hours = counted / 3600;
-  const mult = zones[state.zone].loot * harvestBonus(state) * (1 + talent(state, 'offline')) * hours;
+  const mult = zoneInfo(state.zone).loot * harvestBonus(state) * (1 + talent(state, 'offline')) * hours;
   for (const r of RESOURCE_IDS) state.resources[r] += Math.round(offline.perHour[r] * mult);
   state.stardust += Math.floor(offline.stardustPerHour * hours);
 

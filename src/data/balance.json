@@ -38,7 +38,7 @@
   },
   "awakening": {
     "harvestBonus": 0.15,
-    "enemyHpBonus": 0.2,
+    "enemyHpBonus": 0.08,
     "keptShare": 0.5
   },
   "healing": {

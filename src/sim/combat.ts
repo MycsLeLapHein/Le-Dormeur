@@ -1,7 +1,8 @@
 // Déroulé d'une chasse ou d'un combat de rêve : tout est automatique.
-import { balance, enemies, enemyAttackEvery, greeds, heroDef, heroes, talents, traits, world, zones, GRAFT_IDS, RESOURCE_IDS } from './data';
+import { balance, enemies, enemyAttackEvery, greeds, heroDef, heroes, talents, traits, world, zoneInfo, GRAFT_IDS, RESOURCE_IDS } from './data';
+import { adjustDifficulty, assist, enemyScale } from './difficulty';
 import { dominantBuilding, dreamReady, isNight } from './dreams';
-import { creature, harvestBonus, heroStats, levelFactor, noResources, overloaded, pick, random, talent } from './state';
+import { creature, harvestBonus, heroScale, heroStats, noResources, overloaded, pick, random, talent } from './state';
 import type { BuildingType, Enemy, Fighter, GameEvent, GameState, Greed, Report } from './types';
 
 export const readyHeroes = (state: GameState) => state.heroes.filter((h) => h.inTeam && h.hp >= balance.hunt.minHpToJoin);
@@ -37,13 +38,14 @@ export const startDream = (state: GameState): boolean => dreamReady(state) && be
 function spawn(state: GameState, type: string): void {
   const hunt = state.hunt!;
   const def = enemies[type];
-  const power = zones[hunt.zone].power * greeds[hunt.greed].enemyPower;
-  const maxHp = Math.round(def.hp * power * creature(state).enemyHp * (1 + state.awakenings * balance.awakening.enemyHpBonus));
-  hunt.enemies.push({ uid: hunt.nextUid++, type, hp: maxHp, maxHp, dmg: def.dmg * power, cooldown: enemyAttackEvery, abilityCooldown: 5 });
+  const scale = enemyScale(state, hunt.zone, hunt.greed);
+  const maxHp = Math.round(def.hp * scale.hp * creature(state).enemyHp);
+  hunt.enemies.push({ uid: hunt.nextUid++, type, hp: maxHp, maxHp, dmg: def.dmg * scale.dmg, cooldown: enemyAttackEvery, abilityCooldown: 5 });
 }
 
 export function lootMultiplier(state: GameState, greed: Greed, zone: number, harvester: number): number {
-  return greeds[greed].harvest * zones[zone].loot * (1 + harvester) * harvestBonus(state);
+  // Des ennemis corsés par l'ajustement rapportent davantage (jamais moins quand il aide).
+  return greeds[greed].harvest * zoneInfo(zone).loot * Math.max(1, assist(state)) * (1 + harvester) * harvestBonus(state);
 }
 /** Meilleur bonus de récolteur parmi les héros donnés. */
 export const harvesterBonus = (ids: string[]): number => Math.max(0, ...ids.map((id) => heroes.find((h) => h.id === id)?.harvestBonus ?? 0));
@@ -103,7 +105,7 @@ function heroTurn(state: GameState, f: Fighter, dt: number, events: GameEvent[])
   const hiding = retreating(f);
   if (hiding) f.hp = Math.min(f.maxHp, f.hp + f.maxHp * traits.temperaments.peureux.recover * dt);
   const berserk = overloaded(f.grafts);
-  const amountOf = (base: number) => base * levelFactor(state) * (1 + talent(state, 'heal'));
+  const amountOf = (base: number) => base * heroScale(state, f.id) * (1 + talent(state, 'heal'));
 
   if (f.spellCooldown <= 0 && !berserk && hunt.enemies.some((e) => e.hp > 0) && (!hiding || def.spell.kind === 'rain')) {
     const { kind, power, cooldown, duration, name } = def.spell;
@@ -240,6 +242,10 @@ function endHunt(state: GameState, defeated: boolean, events: GameEvent[]): void
 
   const report: Report = { outcome: 'retour', loot, newZone: false, stardust: 0, pearls: 0, graft: null };
   const { rewards } = world;
+  if (!hunt.dream) {
+    const health = hunt.fighters.reduce((sum, f) => sum + f.hp / f.maxHp, 0) / hunt.fighters.length;
+    adjustDifficulty(state, defeated, health);
+  }
   const night = isNight(state);
   if (hunt.dream) {
     report.outcome = hunt.bossKilled ? 'reve' : 'reve-rate';
@@ -266,7 +272,7 @@ function endHunt(state: GameState, defeated: boolean, events: GameEvent[]): void
         state.counters.bossZones.push(hunt.zone);
         state.talentPoints += talents.firstBossPoints;
       }
-      const frontier = hunt.zone === state.zoneMax && state.zoneMax < zones.length - 1;
+      const frontier = hunt.zone === state.zoneMax;
       if (frontier) state.zoneWins = (state.zoneWins ?? 0) + 1;
       if (frontier && state.zoneWins! >= balance.hunt.bossWinsPerZone) {
         state.zoneWins = 0;
@@ -299,7 +305,7 @@ export function stepHunt(state: GameState, dt: number, events: GameEvent[]): voi
       hunt.bossSpawned = true;
       spawn(state, 'boss');
     } else if (!hunt.bossSpawned && hunt.spawnIn <= 0 && hunt.enemies.length < balance.hunt.maxEnemies) {
-      spawn(state, pick(state, zones[hunt.zone].mix));
+      spawn(state, pick(state, zoneInfo(hunt.zone).mix));
       hunt.spawnIn = balance.hunt.spawnEvery;
     }
   }

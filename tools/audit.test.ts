@@ -1,11 +1,11 @@
 // Audit d'équilibrage : un joueur automatique joue 2 h dans trois styles.
 // Lancer : npx vitest run --dir tools tools/audit.test.ts --disableConsoleIntercept (PAUSE, DECAY en option)
 import { test } from 'vitest';
-import { balance, buildings, heroes, talentNodes, BUILDING_IDS, RESOURCE_IDS, zones } from '../src/sim/data';
+import { balance, buildings, heroes, talentNodes, BUILDING_IDS, RESOURCE_IDS } from '../src/sim/data';
 import * as g from '../src/sim/game';
 import type { GameState, Greed } from '../src/sim/types';
 
-const MINUTES = 120;
+const MINUTES = Number(process.env.MINUTES ?? 120);
 if (process.env.DECAY) balance.gauge.decayPerSecond = Number(process.env.DECAY);
 const PAUSE = Number(process.env.PAUSE ?? 8); // secondes entre deux chasses
 
@@ -34,7 +34,7 @@ function manage(s: GameState): void {
       for (const type of types) {
         const level = t.building?.level ?? 0;
         const cost = g.buildingCost(type, level);
-        if (level < 10 && g.canPay(s, cost)) options.push({ total: total(cost) * (t.building ? 1 : 0.5), run: () => g.build(s, i, type) });
+        if (level < 25 && g.canPay(s, cost)) options.push({ total: total(cost) * (t.building ? 1 : 0.5), run: () => g.build(s, i, type) });
       }
     });
     options.sort((a, b) => a.total - b.total);
@@ -46,7 +46,7 @@ function manage(s: GameState): void {
 function play(greed: Greed, seed: number) {
   const s = g.newGame(seed);
   let t = 0, idle = PAUSE, lastDefeatZone = -1, cool = 0, dreamAt = 0;
-  const out = { wake: [] as number[], hunts: 0, defeats: 0, dreams: 0, dreamWins: 0, zone: [0] as number[], zeroGauge: 0, gaugeSum: 0, samples: 0, waitHeal: 0, levels: 0, fairies: 0, kinds: 0, maxed: 0, stardustEarned: 0 };
+  const out = { wake: [] as number[], hunts: 0, defeats: 0, dreams: 0, dreamWins: 0, zone: [0] as number[], zeroGauge: 0, gaugeSum: 0, samples: 0, waitHeal: 0, levels: 0, fairies: 0, kinds: 0, maxed: 0, stardustEarned: 0, assist: 1 };
   const dt = 0.1;
   while (t < MINUTES * 60) {
     if (!s.hunt) {
@@ -80,11 +80,12 @@ function play(greed: Greed, seed: number) {
   }
   out.levels = s.tiles.reduce((a, x) => a + (x.building?.level ?? 0), 0);
   out.fairies = s.heroes.length;
+  out.assist = g.assist(s);
   return { s, out };
 }
 
 test('audit', () => {
-  const N = 12;
+  const N = Number(process.env.RUNS ?? 12);
   const avg = (a: number[]) => (a.length ? +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : null);
   console.log('decay/s', balance.gauge.decayPerSecond, 'pause', PAUSE);
   for (const greed of ['prudent', 'normal', 'goinfre'] as Greed[]) {
@@ -95,7 +96,8 @@ test('audit', () => {
       jauge_moy: col((o) => o.gaugeSum / o.samples), pct_a_zero: col((o) => (100 * o.zeroGauge) / o.samples),
       chasses: col((o) => o.hunts), pct_defaites: col((o) => (100 * o.defeats) / o.hunts), attente_soin_min: col((o) => o.waitHeal / 60),
       reves: col((o) => o.dreams), reves_gagnes: col((o) => o.dreamWins),
-      zones_min: zones.slice(1).map((_, i) => [col((o) => o.zone[i + 1]), runs.filter((o) => o.zone[i + 1] !== undefined).length]),
+      zones_min: [1, 4, 9, 14, 19, 29, 39].map((z) => [z + 1, col((o) => o.zone[z]), runs.filter((o) => o.zone[z] !== undefined).length]),
+      zone_max: col((o) => o.zone.length), ajustement: col((o) => o.assist),
       niveaux: col((o) => o.levels), fees: col((o) => o.fairies),
     }));
   }
