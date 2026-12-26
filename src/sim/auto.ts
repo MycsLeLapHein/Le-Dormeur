@@ -1,6 +1,7 @@
 // La chasse en continu : elle enchaîne seule les groupes et monte les zones.
 import { balance, greeds } from './data';
 import { creature, talent } from './state';
+import { challenge } from './difficulty';
 import { readyHeroes, startDream, startHunt } from './combat';
 import { dreamReady } from './dreams';
 import type { GameState } from './types';
@@ -53,8 +54,11 @@ export function afterHunt(state: GameState): void {
     return;
   }
   state.lostRow = 0;
-  if (report.newZone) state.zone = state.zoneMax;
-  else if (state.retreatWins && --state.retreatWins === 0) state.zone = state.zoneMax;
+  // On ne monte que si l'équipe est à la hauteur de la zone suivante.
+  const ready = challenge(state, state.zoneMax, state.greed) !== 'difficile';
+  if (report.newZone && ready) state.zone = state.zoneMax;
+  else if (state.retreatWins) state.retreatWins--;
+  else if (state.zone < state.zoneMax && ready && state.zone === state.zoneMax - 1) state.zone = state.zoneMax;
 }
 
 /** Pendant la pause : lance le groupe suivant quand il est temps. */

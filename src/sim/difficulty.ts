@@ -11,15 +11,20 @@ export const toughGroup = (state: GameState): boolean => state.counters.hunts % 
 
 /**
  * Les ennemis suivent la force totale de l'équipe (niveaux, forge, étoiles, greffes, talents, réveils) :
- * au-dessus de la puissance de la zone, ils rattrapent presque tout l'écart. En dessous, la zone reste telle quelle.
+ * au-dessus de la puissance de la zone, ils rattrapent une partie de l'écart ; en dessous, ils s'adoucissent.
  */
-export const catchUp = (state: GameState, zone: number): number =>
+export function catchUp(state: GameState, zone: number): number {
   // Mesuré sur la zone seule : Normal et Goinfre restent bien plus durs que Prudent.
-  Math.max(1, teamPower(state) / advisedPower(state, zone, 'prudent')) ** curve.match.follow;
+  const ratio = teamPower(state) / advisedPower(state, zone, 'prudent');
+  if (ratio >= 1) return ratio ** curve.match.follow;
+  // Des fées pas encore montées : les ennemis baissent aussi, pour que ça reste passable.
+  return Math.max(curve.match.floor, ratio ** curve.match.mercy);
+}
 
 export function enemyScale(state: GameState, zone: number, greed: Greed, dream = false): { hp: number; dmg: number } {
   const power = zoneInfo(zone).power;
-  const tough = !dream && toughGroup(state) ? curve.tough.strength : 1;
+  // Un rêve est un gros boss seul : ses chiffres de base sont réduits pour rester gagnable.
+  const tough = dream ? curve.dream.strength : toughGroup(state) ? curve.tough.strength : 1;
   const common = greeds[greed].enemyPower * assist(state) * catchUp(state, zone) * tough;
   // Les réveils renforcent les ennemis du même multiplicateur que les fées : on ne roule pas sur le jeu.
   const veteran = awakeningScale(state);

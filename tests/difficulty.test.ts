@@ -59,7 +59,7 @@ describe('les ennemis suivent l’équipe', () => {
     for (const h of s.heroes) h.stars = 5;
     const ratio = g.teamPower(s) / power;
     const follow = g.enemyPowerOf(s, 0, 'prudent') / enemy;
-    expect(follow).toBeGreaterThan(ratio * 0.75);
+    expect(follow).toBeGreaterThan(ratio * 0.5);
     expect(follow).toBeLessThan(ratio);
   });
 });
@@ -93,5 +93,14 @@ describe('paliers de récompense', () => {
     expect(g.effectiveLevels(s, 'forge')).toBe(30);
     s.tiles[0].building.level = 25;
     expect(g.effectiveLevels(s, 'mine')).toBe(50);
+  });
+});
+
+describe('fées pas encore montées', () => {
+  it('les ennemis s’adoucissent quand l’équipe est en retard sur la zone', () => {
+    const s = g.newGame(1);
+    const zone = 9;
+    expect(g.catchUp(s, zone)).toBeLessThan(0.75);
+    expect(g.teamPower(s) / g.enemyPowerOf(s, 0, 'prudent')).toBeGreaterThan(0.95);
   });
 });

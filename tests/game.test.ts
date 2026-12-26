@@ -42,7 +42,7 @@ describe('combat', () => {
 
   it('une défaite ne rapporte que la moitié du butin', () => {
     const s = newGame(3);
-    s.zoneMax = s.zone = 2;
+    s.zoneMax = s.zone = 9;
     hunt(s, 'goinfre');
     expect(s.report?.outcome).toBe('defaite');
     expect(s.heroes.every((h) => h.hp === 0)).toBe(true);

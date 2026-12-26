@@ -74,3 +74,9 @@
 
 ## 26/12 (0.14.0)
 - Paliers tous les 25 niveaux (buildings.json, `milestone`) : production ×2, autres effets +20 %. Les ennemis suivent via la puissance d'équipe.
+
+## 26/12 (0.14.1) : trop dur (retour de Mycs)
+- Mesuré : équipe en retard sur sa zone, 30 à 90 % de défaites ; après réglage, 1 à 19 %.
+- Zones 1+0,24n+0,014n² ; suivi des ennemis 0,6 ; groupe coriace +8 % ; aide jusqu’à −30 %, durcissement +5 % au plus.
+- Rêves (la « pieuvre » = Méduse fiévreuse) : boss à 80 %, force Prudent, régénération 0,4 %/s. Avant : 0 à 65 % de victoires ; après : 45 à 100 %.
+- Fées pas montées (retour de Mycs) : sous la puissance de la zone, les ennemis baissent aussi (puissance^0,7, au moins 55 %).

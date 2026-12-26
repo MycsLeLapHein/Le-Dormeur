@@ -17,7 +17,7 @@ function begin(state: GameState, dream: BuildingType | null): boolean {
   });
   state.hunt = {
     time: 0,
-    greed: dream ? 'normal' : state.greed,
+    greed: dream ? 'prudent' : state.greed,
     zone: state.zone,
     dream,
     fighters,
@@ -45,7 +45,7 @@ function spawn(state: GameState, type: string): void {
 
 export function lootMultiplier(state: GameState, greed: Greed, zone: number, harvester: number): number {
   // Des ennemis corsés par l'ajustement rapportent davantage (jamais moins quand il aide).
-  return greeds[greed].harvest * zoneInfo(zone).loot * Math.max(1, assist(state)) * catchUp(state, zone) * (toughGroup(state) ? curve.tough.loot : 1) * (1 + harvester) * harvestBonus(state);
+  return greeds[greed].harvest * zoneInfo(zone).loot * Math.max(1, assist(state)) * Math.max(1, catchUp(state, zone)) * (toughGroup(state) ? curve.tough.loot : 1) * (1 + harvester) * harvestBonus(state);
 }
 /** Meilleur bonus de récolteur parmi les héros donnés. */
 export const harvesterBonus = (ids: string[]): number => Math.max(0, ...ids.map((id) => heroes.find((h) => h.id === id)?.harvestBonus ?? 0));
@@ -182,7 +182,7 @@ function ability(state: GameState, e: Enemy, dt: number, events: GameEvent[]): v
   const hunt = state.hunt!;
   const kind = enemies[e.type].ability;
   if (!kind) return;
-  if (kind === 'regen') e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.01 * dt);
+  if (kind === 'regen') e.hp = Math.min(e.maxHp, e.hp + e.maxHp * curve.dream.regen * dt);
   e.abilityCooldown -= dt;
   if (e.abilityCooldown > 0) return;
   e.abilityCooldown = 6;
