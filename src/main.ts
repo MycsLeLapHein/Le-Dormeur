@@ -33,7 +33,7 @@ function load(): GameState {
 }
 
 let state = load();
-const ui: UiState = { tab: 'chasse', tile: 0, hero: '', pulls: [], confirmReset: false, moving: null, confirmDemolish: false, message: '' };
+const ui: UiState = { tab: 'chasse', tile: 0, hero: '', pulls: [], confirmReset: false, moving: null, confirmDemolish: false, message: '', info: '' };
 
 const save = () => localStorage.setItem(SAVE_KEY, serialize(state));
 
@@ -102,6 +102,7 @@ const actions: Record<string, (arg: string) => void> = {
     ui.message = '';
     $('panel').scrollTop = 0;
   },
+  info: (arg) => (ui.info = arg),
   greed: (arg) => (state.greed = arg as Greed),
   zone: (arg) => (state.zone = Math.max(0, Math.min(state.zoneMax, state.zone + Number(arg)))),
   hunt: () => startHunt(state),
@@ -167,7 +168,8 @@ const actions: Record<string, (arg: string) => void> = {
   close: () => {
     if (state.awakening) state.awakening = null;
     else if (state.offline) state.offline = null;
-    else ui.pulls = [];
+    else if (ui.pulls.length) ui.pulls = [];
+    else ui.info = '';
   },
 };
 

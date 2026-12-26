@@ -6,7 +6,8 @@ export function canLearn(state: GameState, node: TalentNode): boolean {
   return (
     !state.hunt &&
     state.talentPoints > 0 &&
-    (state.talents[node.id] ?? 0) < talents.maxRank &&
+    (state.talents[node.id] ?? 0) < (node.maxRank ?? talents.maxRank) &&
+    !(node.excludes && state.talents[node.excludes]) &&
     (!node.requires || (state.talents[node.requires] ?? 0) > 0)
   );
 }

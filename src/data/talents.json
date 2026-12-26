@@ -43,6 +43,46 @@
           "bonus": {
             "spell": 0.07
           }
+        },
+        {
+          "id": "mousse",
+          "name": "Peau de mousse",
+          "effect": "−3 % de dégâts reçus",
+          "requires": "sorts",
+          "bonus": {
+            "guard": 0.03
+          }
+        },
+        {
+          "id": "elan",
+          "name": "Élan",
+          "effect": "attaques 4 % plus rapides",
+          "requires": "mousse",
+          "bonus": {
+            "speed": 0.04
+          }
+        },
+        {
+          "id": "rage",
+          "name": "Rage",
+          "effect": "+25 % d’attaque",
+          "requires": "elan",
+          "bonus": {
+            "atk": 0.25
+          },
+          "maxRank": 1,
+          "excludes": "carapace"
+        },
+        {
+          "id": "carapace",
+          "name": "Carapace",
+          "effect": "+30 % de vie",
+          "requires": "elan",
+          "bonus": {
+            "hp": 0.3
+          },
+          "maxRank": 1,
+          "excludes": "rage"
         }
       ]
     },
@@ -85,6 +125,46 @@
           "bonus": {
             "graft": 0.05
           }
+        },
+        {
+          "id": "tresors",
+          "name": "Trésors des boss",
+          "effect": "+10 % de butin sur les boss",
+          "requires": "reliques",
+          "bonus": {
+            "bossloot": 0.1
+          }
+        },
+        {
+          "id": "perlieres",
+          "name": "Perlières",
+          "effect": "+1 perle par boss vaincu",
+          "requires": "tresors",
+          "bonus": {
+            "bosspearl": 1
+          }
+        },
+        {
+          "id": "abondance",
+          "name": "Abondance",
+          "effect": "+20 % de récolte",
+          "requires": "perlieres",
+          "bonus": {
+            "loot": 0.2
+          },
+          "maxRank": 1,
+          "excludes": "filantes"
+        },
+        {
+          "id": "filantes",
+          "name": "Étoiles filantes",
+          "effect": "+50 % de poussière des boss",
+          "requires": "perlieres",
+          "bonus": {
+            "stardust": 0.5
+          },
+          "maxRank": 1,
+          "excludes": "abondance"
         }
       ]
     },
@@ -127,6 +207,210 @@
           "bonus": {
             "kept": 0.08
           }
+        },
+        {
+          "id": "songeriches",
+          "name": "Songes riches",
+          "effect": "+15 % de poussière des rêves",
+          "requires": "racines",
+          "bonus": {
+            "dreamdust": 0.15
+          }
+        },
+        {
+          "id": "nuitclaire",
+          "name": "Nuit claire",
+          "effect": "+15 % de poussière la nuit",
+          "requires": "songeriches",
+          "bonus": {
+            "night": 0.15
+          }
+        },
+        {
+          "id": "grandsommeil",
+          "name": "Grand sommeil",
+          "effect": "la jauge monte 15 % moins vite",
+          "requires": "nuitclaire",
+          "bonus": {
+            "calm": 0.15
+          },
+          "maxRank": 1,
+          "excludes": "glorieux"
+        },
+        {
+          "id": "glorieux",
+          "name": "Réveil glorieux",
+          "effect": "poussière des réveils doublée",
+          "requires": "nuitclaire",
+          "bonus": {
+            "wakedust": 1
+          },
+          "maxRank": 1,
+          "excludes": "grandsommeil"
+        }
+      ]
+    },
+    {
+      "id": "fees",
+      "name": "🧚 Fées",
+      "nodes": [
+        {
+          "id": "remparts",
+          "name": "Remparts",
+          "effect": "tanks : +8 % de vie",
+          "requires": null,
+          "bonus": {
+            "tankhp": 0.08
+          }
+        },
+        {
+          "id": "vaillantes",
+          "name": "Vaillantes",
+          "effect": "attaquantes : +8 % d’attaque",
+          "requires": "remparts",
+          "bonus": {
+            "strikeatk": 0.08
+          }
+        },
+        {
+          "id": "douces",
+          "name": "Mains douces",
+          "effect": "soigneuses : +10 % de soins",
+          "requires": "vaillantes",
+          "bonus": {
+            "healerheal": 0.1
+          }
+        },
+        {
+          "id": "cueilleuses",
+          "name": "Cueilleuses",
+          "effect": "récolteuses : +8 % d’attaque",
+          "requires": "douces",
+          "bonus": {
+            "gatheratk": 0.08
+          }
+        },
+        {
+          "id": "doublons",
+          "name": "Doublons précieux",
+          "effect": "+10 % de poussière rendue par les doublons",
+          "requires": "cueilleuses",
+          "bonus": {
+            "refund": 0.1
+          }
+        },
+        {
+          "id": "semeuses",
+          "name": "Semeuses",
+          "effect": "invocations 5 % moins chères",
+          "requires": "doublons",
+          "bonus": {
+            "summon": 0.05
+          }
+        },
+        {
+          "id": "bienne",
+          "name": "Bien nées",
+          "effect": "les nouvelles fées invoquées ont 2 étoiles",
+          "requires": "semeuses",
+          "bonus": {
+            "birthstar": 1
+          },
+          "maxRank": 1,
+          "excludes": "complices"
+        },
+        {
+          "id": "complices",
+          "name": "Complices",
+          "effect": "les duos frappent bien plus fort",
+          "requires": "semeuses",
+          "bonus": {
+            "duo": 0.5
+          },
+          "maxRank": 1,
+          "excludes": "bienne"
+        }
+      ]
+    },
+    {
+      "id": "village",
+      "name": "🏡 Village",
+      "nodes": [
+        {
+          "id": "maconnes",
+          "name": "Maçonnes",
+          "effect": "bâtiments 4 % moins chers",
+          "requires": null,
+          "bonus": {
+            "cost": 0.04
+          }
+        },
+        {
+          "id": "jardinieres",
+          "name": "Jardinières",
+          "effect": "+10 % de production",
+          "requires": "maconnes",
+          "bonus": {
+            "prod": 0.1
+          }
+        },
+        {
+          "id": "veilleuses2",
+          "name": "Gardes-malades",
+          "effect": "soins au village 10 % plus rapides",
+          "requires": "jardinieres",
+          "bonus": {
+            "rest": 0.1
+          }
+        },
+        {
+          "id": "arpenteuses",
+          "name": "Arpenteuses",
+          "effect": "cases 10 % moins chères",
+          "requires": "veilleuses2",
+          "bonus": {
+            "tile": 0.1
+          }
+        },
+        {
+          "id": "fondations",
+          "name": "Fondations",
+          "effect": "+5 % du village gardé au réveil",
+          "requires": "arpenteuses",
+          "bonus": {
+            "kept": 0.05
+          }
+        },
+        {
+          "id": "sources",
+          "name": "Sources claires",
+          "effect": "+15 % de poussière de la Fontaine",
+          "requires": "fondations",
+          "bonus": {
+            "dust": 0.15
+          }
+        },
+        {
+          "id": "chantier",
+          "name": "Grand chantier",
+          "effect": "bâtiments 15 % moins chers",
+          "requires": "sources",
+          "bonus": {
+            "cost": 0.15
+          },
+          "maxRank": 1,
+          "excludes": "moisson"
+        },
+        {
+          "id": "moisson",
+          "name": "Grande moisson",
+          "effect": "+40 % de production",
+          "requires": "sources",
+          "bonus": {
+            "prod": 0.4
+          },
+          "maxRank": 1,
+          "excludes": "chantier"
         }
       ]
     }

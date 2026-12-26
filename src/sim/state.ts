@@ -84,8 +84,8 @@ export function heroStats(state: GameState, id: string): { maxHp: number; atk: n
   const temper = def.temperament === 'courageux' ? traits.temperaments.courageux.atk : def.temperament === 'avare' ? traits.temperaments.avare.atk : 1;
   const level = heroScale(state, id);
   return {
-    maxHp: Math.round(def.hp * level * (1 + talent(state, 'hp')) * (1 + graftCount(grafts, 'ecaille') * traits.grafts.ecaille.hp)),
-    atk: def.atk * level * forge * temper * (1 + talent(state, 'atk')) * (1 + graftCount(grafts, 'oeil') * traits.grafts.oeil.atk),
+    maxHp: Math.round(def.hp * level * (1 + talent(state, 'hp') + (def.role === 'tank' ? talent(state, 'tankhp') : 0)) * (1 + graftCount(grafts, 'ecaille') * traits.grafts.ecaille.hp)),
+    atk: def.atk * level * forge * temper * (1 + talent(state, 'atk') + (def.role === 'attaquant' ? talent(state, 'strikeatk') : def.role === 'recolteur' ? talent(state, 'gatheratk') : 0)) * (1 + graftCount(grafts, 'oeil') * traits.grafts.oeil.atk),
   };
 }
 
@@ -100,7 +100,7 @@ export function pay(state: GameState, cost: Resources): boolean {
 export const saturate = (level: number, half: number): number => level / (level + half);
 export const healRate = (state: GameState): number => {
   const { healMax = 0, healHalf = 1 } = buildings.infirmerie;
-  return balance.healing.ratePerSecond * (1 + healMax * saturate(buildingLevels(state, 'infirmerie'), healHalf));
+  return balance.healing.ratePerSecond * (1 + healMax * saturate(buildingLevels(state, 'infirmerie'), healHalf)) * (1 + talent(state, 'rest'));
 };
 
 /** Somme d'un effet chiffré sur tous les bâtiments. */

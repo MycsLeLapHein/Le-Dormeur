@@ -1,4 +1,6 @@
 [
+  { "version": "0.12.0", "date": "26/12/2026", "changes": ["Touchez une ressource ou la jauge en haut pour savoir à quoi elle sert et comment l’obtenir"] },
+  { "version": "0.11.0", "date": "26/12/2026", "changes": ["40 talents en 5 branches, dont deux nouvelles : Fées et Village", "Au bout de chaque branche, un choix entre deux talents forts"] },
   { "version": "0.10.0", "date": "26/12/2026", "changes": ["La berceuse ne peut plus vider toute la jauge", "L’infirmerie accélère les soins sans les rendre instantanés", "La puissance conseillée compte les réveils et la créature", "Mines, atelier et verger produisent davantage à chaque zone"] },
   { "version": "0.9.0", "date": "26/12/2026", "changes": ["Le combat s’arrête dès que tous les monstres sont vaincus, sans compte à rebours", "Un seul bâtiment de chaque sorte (les doublons sont regroupés, niveaux conservés)", "Bâtiments jusqu’au niveau 100, à débloquer en ouvrant des zones", "La Fontaine se débloque à la zone 6, l’Observatoire augmente la poussière des boss", "Le réveil garde 80 % des zones ouvertes"] },
   { "version": "0.8.0", "date": "26/12/2026", "changes": ["Les monstres entrent à l’écran avant que les fées et eux puissent attaquer"] },

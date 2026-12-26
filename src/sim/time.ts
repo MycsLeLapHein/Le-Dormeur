@@ -28,7 +28,8 @@ export function awaken(state: GameState): void {
   }
   for (const h of state.heroes) h.hp = 1;
   state.awakenings++;
-  state.stardust += world.rewards.awakeningStardust;
+  const wakeDust = Math.round(world.rewards.awakeningStardust * (1 + talent(state, 'wakedust')));
+  state.stardust += wakeDust;
   const id = creature(state).id;
   if (!state.creaturesSeen.includes(id)) state.creaturesSeen.push(id);
   state.gauge = 0;
@@ -41,20 +42,20 @@ export function awaken(state: GameState): void {
   state.greed = 'prudent';
   state.hunt = null;
   state.report = null;
-  state.awakening = { lostLevels, lostBuildings, lostResources, stardust: world.rewards.awakeningStardust };
+  state.awakening = { lostLevels, lostBuildings, lostResources, stardust: wakeDust };
 }
 
 /** Les bâtiments de production travaillent tout seuls. */
 function produce(state: GameState, seconds: number): void {
   // La production suit la plus haute zone ouverte, comme le butin des chasses.
-  const bonus = harvestBonus(state) * Math.sqrt(zoneInfo(state.zoneMax).loot);
+  const bonus = harvestBonus(state) * Math.sqrt(zoneInfo(state.zoneMax).loot) * (1 + talent(state, 'prod'));
   for (const r of RESOURCE_IDS) {
     state.produced[r] += (buildingTotal(state, (t) => buildings[t].produces?.[r] ?? 0) * bonus * seconds) / 60;
     const whole = Math.floor(state.produced[r] + 1e-9);
     state.resources[r] += whole;
     state.produced[r] -= whole;
   }
-  state.produced.stardust += (buildingTotal(state, (t) => buildings[t].stardustPerHour ?? 0) * seconds) / 3600;
+  state.produced.stardust += (buildingTotal(state, (t) => buildings[t].stardustPerHour ?? 0) * (1 + talent(state, 'dust')) * seconds) / 3600;
   const dust = Math.floor(state.produced.stardust + 1e-9);
   state.stardust += dust;
   state.produced.stardust -= dust;

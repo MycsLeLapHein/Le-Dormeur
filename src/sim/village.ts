@@ -19,9 +19,14 @@ export function levelCap(state: GameState): number {
   return Math.min(maxBuildingLevel, start + step * Math.floor(Math.max(0, state.counters.bestZone - 1) / everyZones));
 }
 
+/** Prix réellement payé, talents compris. */
+export function priceOf(state: GameState, type: BuildingType, level: number): Resources {
+  return scaled(buildingCost(type, level), 1 - talent(state, 'cost'));
+}
+
 export function tileCost(state: GameState): Resources {
   const bought = state.tiles.filter((t) => t.unlocked).length - balance.tiles.start;
-  return scaled(balance.tiles.cost, balance.tiles.costGrowth ** bought);
+  return scaled(balance.tiles.cost, balance.tiles.costGrowth ** bought * (1 - talent(state, 'tile')));
 }
 
 export function unlockTile(state: GameState, index: number): boolean {
@@ -55,7 +60,7 @@ export function build(state: GameState, index: number, type: BuildingType): bool
   const level = tile.building?.level ?? 0;
   // Un seul bâtiment de chaque sorte : on l'améliore au lieu d'en construire un autre.
   if (!tile.building && state.tiles.some((t) => t.building?.type === type)) return false;
-  if (!isAvailable(state, type) || level >= levelCap(state) || !pay(state, buildingCost(type, level))) return false;
+  if (!isAvailable(state, type) || level >= levelCap(state) || !pay(state, priceOf(state, type, level))) return false;
   tile.building = { type, level: level + 1 };
   recruit(state);
   return true;
@@ -77,7 +82,7 @@ export function demolishGain(state: GameState, index: number): Resources {
   const out = noResources();
   if (!building) return out;
   for (let level = 0; level < building.level; level++) {
-    const cost = buildingCost(building.type, level);
+    const cost = priceOf(state, building.type, level);
     for (const r of RESOURCE_IDS) out[r] += Math.floor(cost[r] * demolishRefund);
   }
   return out;

@@ -59,3 +59,7 @@
 - Berceuse : de 8 vers 30 au plus (+ talent). Infirmerie : soins ×5 au plus.
 - Production des mines, atelier et verger × racine du butin de la plus haute zone ouverte.
 - Puissance conseillée × racine (créature × réveils).
+
+## 26/12 (0.11.0)
+- Arbre : 40 talents (Combat, Récolte, Sommeil, Fées, Village) ; les deux derniers de chaque branche s'excluent (1 rang). Validé par Mycs ; fées et mobs en plus : pas encore.
+- 0.12.0 : toucher une ressource ou la jauge ouvre une fiche (à quoi elle sert, comment l’obtenir).

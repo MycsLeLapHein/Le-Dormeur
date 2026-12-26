@@ -1,6 +1,6 @@
 // Capsules météorites (monnaie du jeu uniquement) et greffes.
 import { gacha, heroes, traits, RARITY_IDS } from './data';
-import { ownedHero, pick, random, teamSize } from './state';
+import { talent, ownedHero, pick, random, teamSize } from './state';
 import { teamCount } from './village';
 import type { GameState, GraftType, Rarity } from './types';
 
@@ -27,10 +27,10 @@ function rollRarity(state: GameState): Rarity {
   return rarity;
 }
 
-export const summonCost = (count: 1 | 10): number => (count === 10 ? gacha.costTen : gacha.costOne);
+export const summonCost = (state: GameState, count: 1 | 10): number => Math.round((count === 10 ? gacha.costTen : gacha.costOne) * (1 - talent(state, 'summon')));
 
 export function summon(state: GameState, count: 1 | 10): Pull[] {
-  const cost = summonCost(count);
+  const cost = summonCost(state, count);
   if (state.stardust < cost) return [];
   state.stardust -= cost;
   state.counters.pulls += count;
@@ -39,14 +39,16 @@ export function summon(state: GameState, count: 1 | 10): Pull[] {
     const def = pick(state, heroes.filter((h) => h.gacha && h.rarity === rarity));
     const owned = state.heroes.find((h) => h.id === def.id);
     if (!owned) {
-      state.heroes.push(ownedHero(def.id, !state.hunt && teamCount(state) < teamSize(state)));
+      const born = ownedHero(def.id, !state.hunt && teamCount(state) < teamSize(state));
+      born.stars = Math.min(gacha.maxStars, 1 + talent(state, 'birthstar'));
+      state.heroes.push(born);
       return { id: def.id, rarity, result: 'nouveau' };
     }
     if (owned.stars < gacha.maxStars) {
       owned.stars++;
       return { id: def.id, rarity, result: 'étoile' };
     }
-    state.stardust += gacha.refund;
+    state.stardust += Math.round(gacha.refund * (1 + talent(state, 'refund')));
     return { id: def.id, rarity, result: 'poussière' };
   });
 }

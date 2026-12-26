@@ -62,7 +62,7 @@ function strike(state: GameState, from: Fighter, target: Enemy, damage: number, 
   if (target.hp > 0) return;
   const harvester = harvesterBonus(hunt.fighters.filter((f) => f.hp > 0).map((f) => f.id));
   const greedy = heroDef(from.id).temperament === 'avare' ? traits.temperaments.avare.loot : 0;
-  const mult = lootMultiplier(state, hunt.greed, hunt.zone, harvester) * (1 + greedy);
+  const mult = lootMultiplier(state, hunt.greed, hunt.zone, harvester) * (1 + greedy) * (isBoss(target.type) ? 1 + talent(state, 'bossloot') : 1);
   const loot = enemies[target.type].loot;
   for (const r of RESOURCE_IDS) hunt.loot[r] += (loot[r] ?? 0) * mult;
   state.kills[target.type] = (state.kills[target.type] ?? 0) + 1;
@@ -107,7 +107,7 @@ function heroTurn(state: GameState, f: Fighter, dt: number, events: GameEvent[])
   const hiding = retreating(f);
   if (hiding) f.hp = Math.min(f.maxHp, f.hp + f.maxHp * traits.temperaments.peureux.recover * dt);
   const berserk = overloaded(f.grafts);
-  const amountOf = (base: number) => base * heroScale(state, f.id) * (1 + talent(state, 'heal'));
+  const amountOf = (base: number) => base * heroScale(state, f.id) * (1 + talent(state, 'heal') + (def.role === 'soigneur' ? talent(state, 'healerheal') : 0));
 
   if (f.spellCooldown <= 0 && !berserk && hunt.enemies.some(present) && (!hiding || def.spell.kind === 'rain')) {
     const { kind, power, cooldown, duration, name } = def.spell;
@@ -120,7 +120,7 @@ function heroTurn(state: GameState, f: Fighter, dt: number, events: GameEvent[])
   }
 
   if (f.cooldown > 0) return;
-  const speed = 1 + f.grafts.filter((g) => g === 'nerf').length * traits.grafts.nerf.speed;
+  const speed = 1 + talent(state, 'speed') + f.grafts.filter((g) => g === 'nerf').length * traits.grafts.nerf.speed;
   if (def.heal && !berserk) {
     const ally = weakest(hunt.fighters);
     if (ally && ratio(ally) < 0.85) {
@@ -163,16 +163,17 @@ function duo(state: GameState, dt: number, events: GameEvent[]): void {
     const b = free.find((o) => o !== a && (state.bonds[bondKey(a.id, o.id)] ?? 0) >= traits.bond.hunts);
     if (!b) continue;
     events.push({ kind: 'spell', from: a.id, name: `Duo avec ${heroDef(b.id).name}` });
-    strike(state, a, target, a.atk * traits.bond.power, events);
-    strike(state, b, target, b.atk * traits.bond.power, events);
+    strike(state, a, target, a.atk * (traits.bond.power + talent(state, 'duo')), events);
+    strike(state, b, target, b.atk * (traits.bond.power + talent(state, 'duo')), events);
     hunt.duoIn = traits.bond.every;
     return;
   }
 }
 
-function hit(e: Enemy, target: Fighter, raw: number, events: GameEvent[]): void {
+function hit(state: GameState, e: Enemy, target: Fighter, raw: number, events: GameEvent[]): void {
+  const guard = 1 - talent(state, 'guard');
   const shield = target.shield > 0 ? heroDef(target.id).spell.power : 0;
-  const damage = raw * (1 - shield);
+  const damage = raw * (1 - shield) * guard;
   target.hp = Math.max(0, target.hp - damage);
   events.push({ kind: 'hurt', to: target.id, from: e.uid, damage });
 }
@@ -188,7 +189,7 @@ function ability(state: GameState, e: Enemy, dt: number, events: GameEvent[]): v
   const alive = hunt.fighters.filter((f) => f.hp > 0);
   if (kind === 'mend') for (const o of hunt.enemies) if (o !== e && o.hp > 0) o.hp = Math.min(o.maxHp, o.hp + o.maxHp * 0.15);
   if (kind === 'summon' && hunt.enemies.length < balance.hunt.maxEnemies) spawn(state, 'tique');
-  if (kind === 'crush') for (const f of alive) hit(e, f, e.dmg * 0.7, events);
+  if (kind === 'crush') for (const f of alive) hit(state, e, f, e.dmg * 0.7, events);
   if (kind === 'sleep' && alive.length > 0) {
     const victim = pick(state, alive);
     victim.asleep = 3;
@@ -225,7 +226,7 @@ function enemyTurn(state: GameState, e: Enemy, dt: number, events: GameEvent[]):
       damage *= 1 - reduction;
     }
   }
-  hit(e, target, damage, events);
+  hit(state, e, target, damage, events);
 }
 
 function endHunt(state: GameState, defeated: boolean, events: GameEvent[]): void {
@@ -256,7 +257,7 @@ function endHunt(state: GameState, defeated: boolean, events: GameEvent[]): void
   if (hunt.dream) {
     report.outcome = hunt.bossKilled ? 'reve' : 'reve-rate';
     if (hunt.bossKilled) {
-      report.stardust = rewards.dreamStardust;
+      report.stardust = Math.round(rewards.dreamStardust * (1 + talent(state, 'dreamdust')));
       report.pearls = rewards.dreamPearls;
       report.graft = pick(state, GRAFT_IDS);
       state.huntsSinceDream = 0;
@@ -269,8 +270,8 @@ function endHunt(state: GameState, defeated: boolean, events: GameEvent[]): void
     if (defeated) report.outcome = 'defaite';
     if (hunt.bossKilled) {
       report.outcome = 'victoire';
-      report.stardust = Math.round(rewards.bossStardust * creature(state).stardust * (night ? rewards.nightStardust : 1) * (1 + talent(state, 'stardust')) * (1 + buildingTotal(state, (t) => buildings[t].stardustBonus ?? 0)));
-      if (night) report.pearls = rewards.nightPearls;
+      report.stardust = Math.round(rewards.bossStardust * creature(state).stardust * (night ? rewards.nightStardust * (1 + talent(state, 'night')) : 1) * (1 + talent(state, 'stardust')) * (1 + buildingTotal(state, (t) => buildings[t].stardustBonus ?? 0)));
+      report.pearls = (night ? rewards.nightPearls : 0) + talent(state, 'bosspearl');
       // La première victoire donne toujours une greffe, pour les découvrir.
       if (state.bossKills === 0 || random(state) < traits.graftDrop + talent(state, 'graft')) report.graft = pick(state, GRAFT_IDS);
       state.bossKills++;

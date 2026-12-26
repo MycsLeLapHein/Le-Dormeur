@@ -51,6 +51,9 @@ export interface BuildingDef {
   produces?: Partial<Resources>;
 }
 export interface TalentNode {
+  maxRank?: number;
+  /** L'autre talent d'un choix : on ne peut prendre que l'un des deux. */
+  excludes?: string;
   id: string;
   name: string;
   effect: string;

@@ -2,7 +2,7 @@
 import changelog from '../data/changelog.json';
 import { balance, buildings, enemies, gacha, greeds, heroDef, heroes, maxBuildingLevel, talents, traits, world, zoneInfo, BUILDING_IDS, GRAFT_IDS, RARITY_IDS, RESOURCE_IDS, resources } from '../sim/data';
 import {
-  bestiaryStars, bondKey, buildingCost, levelCap, buildingLevels, canPay, canSing, creature, dominantBuilding, dreamReady, harvesterBonus, heroLevel,
+  bestiaryStars, bondKey, priceOf, levelCap, buildingLevels, canPay, canSing, creature, dominantBuilding, dreamReady, harvesterBonus, heroLevel,
   heroStats, huntsBeforeDream, huntsBeforeWake, instantHealCost, isNight, lootMultiplier, lullabyCalm, nightChangeIn, overloaded,
   readyHeroes, summonCost, teamCount, teamSize, tileCost, type Pull,
   advisedPower, assist, buildingTotal, canLearn, challenge, teamPower, fastUnlocked, isAvailable, demolishGain, harvestBonus, openQuests, questProgress,
@@ -24,6 +24,8 @@ export interface UiState {
   moving: number | null;
   confirmDemolish: boolean;
   message: string;
+  /** Ressource dont la fiche est ouverte. */
+  info: string;
 }
 
 const fx = import.meta.glob('../assets/fx/invocation.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
@@ -43,11 +45,12 @@ const button = (act: string, label: string, opts: { arg?: string; disabled?: boo
 
 export function topView(s: GameState): string {
   const icon = (name: string) => `<img src="${art[`icon-${name}`]}" alt="">`;
-  const cells = RESOURCE_IDS.map((r) => `<span>${icon(r)} ${Math.floor(s.resources[r])}<small>${resources[r].name}</small></span>`).join('');
-  const rare = `<span>${icon('poussiere')} ${s.stardust}<small>Poussière</small></span><span>${icon('perle')} ${s.pearls}<small>Perles</small></span>`;
+  const cell = (id: string, img: string, value: number, name: string) => button('info', `${icon(img)} ${value}<small>${name}</small>`, { arg: id });
+  const cells = RESOURCE_IDS.map((r) => cell(r, r, Math.floor(s.resources[r]), resources[r].name)).join('');
+  const rare = cell('poussiere', 'poussiere', s.stardust, 'Poussière') + cell('perle', 'perle', s.pearls, 'Perles');
   const { shiver, quake, eye, max } = balance.gauge;
   const marks = [shiver, quake, eye].map((m) => `<b style="left:${(m / max) * 100}%"></b>`).join('');
-  return `<div class="res">${cells}${rare}</div><div class="gauge"><i style="width:${s.gauge}%"></i>${marks}<em>Réveil ${Math.floor(s.gauge)} %</em></div>`;
+  return `<div class="res">${cells}${rare}</div><button class="gauge" data-act="info" data-arg="reveil"><i style="width:${s.gauge}%"></i>${marks}<em>Réveil ${Math.floor(s.gauge)} %</em></button>`;
 }
 
 export function bannerText(s: GameState): string {
@@ -63,9 +66,9 @@ function hint(s: GameState): string {
   if (s.hunt) return 'Vos fées se battent seules. La jauge monte tant que le combat dure.';
   if (readyHeroes(s).length === 0) return 'Votre équipe est blessée : attendez, soignez-la ou changez de fées (onglet Fées).';
   if (dreamReady(s)) return 'La bête rêve ! Affrontez son rêve pour des récompenses rares.';
-  if (s.stardust >= summonCost(1)) return 'Vous avez de la poussière d’étoiles : semez un grain (onglet Invoquer).';
+  if (s.stardust >= summonCost(s, 1)) return 'Vous avez de la poussière d’étoiles : semez un grain (onglet Invoquer).';
   const canBuild = s.tiles.some(
-    (t) => t.unlocked && (t.building ? t.building.level < levelCap(s) && canPay(s, buildingCost(t.building.type, t.building.level)) : (['forge', 'infirmerie'] as const).some((type) => buildingLevels(s, type) === 0 && canPay(s, buildingCost(type, 0)))),
+    (t) => t.unlocked && (t.building ? t.building.level < levelCap(s) && canPay(s, priceOf(s, t.building.type, t.building.level)) : (['forge', 'infirmerie'] as const).some((type) => buildingLevels(s, type) === 0 && canPay(s, priceOf(s, type, 0)))),
   );
   if (canBuild) return 'Vous pouvez construire ou améliorer (onglet Village).';
   return 'Plus vous êtes avide, plus vous récoltez… et plus la bête se réveille.';
@@ -154,14 +157,14 @@ function villageView(s: GameState, ui: UiState): string {
       if (!isAvailable(s, type)) {
         return button('', `<img src="${art[buildingArt(type, 1)]}" alt=""><span>🔒 ${buildings[type].name}<small>Se débloque ${buildings[type].unlock!.text}</small></span>`, { cls: 'card-build', disabled: true });
       }
-      const cost = buildingCost(type, 0);
+      const cost = priceOf(s, type, 0);
       return button('build', `<img src="${art[buildingArt(type, 1)]}" alt=""><span>${buildings[type].name}<small>${buildings[type].effect}</small><small>${price(cost)}</small></span>`, { arg: type, cls: 'card-build', disabled: !canPay(s, cost) });
     }).join('');
     return head + (choices || '<p class="hint">Tous les bâtiments sont construits : améliorez-les.</p>');
   }
   const { type, level } = tile.building;
   const def = buildings[type];
-  const cost = buildingCost(type, level);
+  const cost = priceOf(s, type, level);
   const upgrade =
     level >= levelCap(s)
       ? button('', levelCap(s) < maxBuildingLevel ? 'Niveau maximum pour le moment<small>Ouvrez de nouvelles zones pour monter plus haut</small>' : 'Niveau maximum atteint', { cls: 'wide', disabled: true })
@@ -178,7 +181,7 @@ function talentView(s: GameState): string {
         .map((n) => {
           const rank = s.talents[n.id] ?? 0;
           const locked = n.requires && !(s.talents[n.requires] ?? 0);
-          return button('learn', `${locked ? '🔒 ' : ''}${n.name}<small>${n.effect}</small><b>${'●'.repeat(rank)}${'○'.repeat(talents.maxRank - rank)}</b>`, { arg: n.id, cls: `node${rank ? ' on' : ''}`, disabled: !canLearn(s, n) });
+          return button('learn', `${locked ? '🔒 ' : ''}${n.name}<small>${n.effect}</small>${n.excludes ? '<small>au choix</small>' : ''}<b>${'●'.repeat(rank)}${'○'.repeat((n.maxRank ?? talents.maxRank) - rank)}</b>`, { arg: n.id, cls: `node${rank ? ' on' : ''}`, disabled: !canLearn(s, n) });
         })
         .join('');
       return `<div class="branch"><h3>${b.name}</h3>${nodes}</div>`;
@@ -239,8 +242,8 @@ function capsuleView(s: GameState): string {
     const names = heroes.filter((h) => h.gacha && h.rarity === r).map((h) => h.name).join(', ');
     return `<tr><th class="${r}">${gacha.rarities[r].name}</th><td>${percent(gacha.rarities[r].rate)}</td><td>${names}</td></tr>`;
   }).join('');
-  const one = button('summon', `Semer 1 grain<small>✨ ${summonCost(1)}</small>`, { arg: '1', disabled: s.stardust < summonCost(1) });
-  const ten = button('summon', `Semer 10 grains<small>✨ ${summonCost(10)}</small>`, { arg: '10', disabled: s.stardust < summonCost(10) });
+  const one = button('summon', `Semer 1 grain<small>✨ ${summonCost(s, 1)}</small>`, { arg: '1', disabled: s.stardust < summonCost(s, 1) });
+  const ten = button('summon', `Semer 10 grains<small>✨ ${summonCost(s, 10)}</small>`, { arg: '10', disabled: s.stardust < summonCost(s, 10) });
   return `<p class="hint">✨ Semez un grain de poussière d’étoiles dans les poils de la bête : une fée en éclot. La poussière se gagne en jouant. Aucun argent réel.</p><div class="row">${one}${ten}</div>
 <p class="hint">Garanti : Rare ou mieux dans ${gacha.pity.rare - s.pity.rare} tirage(s), Épique ou mieux dans ${gacha.pity.epique - s.pity.epique}.<br>Un doublon donne une étoile (+${percent(gacha.statPerStar)}).</p><table class="rates">${rates}</table>`;
 }
@@ -293,7 +296,38 @@ export function panelView(s: GameState, ui: UiState): string {
 
 export function tabsView(s: GameState, ui: UiState): string {
   const tabs: [Tab, string][] = [['chasse', '⚔️<small>Chasse</small>'], ['village', '🏠<small>Village</small>'], ['equipe', '🧚<small>Fées</small>'], ['talents', '🌳<small>Talents</small>'], ['capsules', '✨<small>Invoquer</small>'], ['plus', '📖<small>Plus</small>']];
-  return tabs.map(([id, label]) => button('tab', label, { arg: id, cls: `${ui.tab === id ? 'on' : ''}${(id === 'capsules' && s.stardust >= summonCost(1)) || (id === 'talents' && s.talentPoints > 0) ? ' dot' : ''}` })).join('');
+  return tabs.map(([id, label]) => button('tab', label, { arg: id, cls: `${ui.tab === id ? 'on' : ''}${(id === 'capsules' && s.stardust >= summonCost(s, 1)) || (id === 'talents' && s.talentPoints > 0) ? ' dot' : ''}` })).join('');
+}
+
+/** La fiche d'une ressource : à quoi elle sert et comment l'obtenir. */
+function infoCard(id: string): string {
+  const res = RESOURCE_IDS.find((r) => r === id);
+  let name: string;
+  let use: string;
+  let ways: string[];
+  if (res) {
+    name = resources[res].name;
+    const built = BUILDING_IDS.filter((b) => buildings[b].cost[res]).map((b) => buildings[b].name);
+    const extra = { cristaux: ' Démêler de nouvelles cases du village.', ecailles: '', seve: ' Soigner tout de suite les fées et chanter la berceuse.' }[res];
+    use = `Construire et améliorer : ${built.join(', ')}.${extra}`;
+    const foes = Object.entries(enemies).filter(([id, e]) => e.loot[res] && !id.startsWith('reve-')).map(([, e]) => e);
+    const producers = BUILDING_IDS.filter((b) => buildings[b].produces?.[res]).map((b) => buildings[b].name);
+    ways = [`Chasses : ${foes.map((e) => e.name).join(', ')}`, `Le bâtiment ${producers.join(', ')}`, 'Les rêves, les objectifs et le temps passé hors du jeu'];
+  } else if (id === 'poussiere') {
+    name = 'Poussière d’étoiles';
+    use = 'Semer des grains pour faire venir de nouvelles fées (onglet Invoquer).';
+    ways = ['Battre les boss (le double la nuit)', 'Dissiper un rêve', 'Chaque grand réveil', 'Le bâtiment Fontaine féerique', 'Les objectifs et le temps passé hors du jeu', 'Une fée déjà à 5 étoiles qui revient'];
+  } else if (id === 'perle') {
+    name = 'Perles';
+    use = `Fabriquer une greffe (${traits.graftPearls} perles) pour renforcer une fée (onglet Fées).`;
+    ways = ['Battre un boss pendant la nuit de rêve', 'Dissiper un rêve', 'Le talent Perlières'];
+  } else {
+    name = 'Jauge de réveil';
+    use = 'À 100 %, la bête se réveille : une partie du village et des ressources est perdue, mais vos fées deviennent plus fortes.';
+    ways = ['Elle monte à chaque chasse (davantage en Normal et en Goinfre)', 'Elle redescend doucement au repos', 'La berceuse la fait baisser'];
+  }
+  const title = id === 'reveil' ? 'Comment elle bouge' : 'Comment l’obtenir';
+  return `<div class="card info"><h2>${name}</h2><p>${use}</p><p><b>${title}</b></p><ul>${ways.map((w) => `<li>${w}</li>`).join('')}</ul>${button('close', 'Compris', { cls: 'go' })}</div>`;
 }
 
 /** Fenêtre à afficher par-dessus le jeu, ou chaîne vide. */
@@ -334,5 +368,6 @@ ${button('close', 'Reconstruire', { cls: 'go' })}</div>`;
     ].join('');
     return `<div class="card summon" style="background-image:url('${art['village-fond']}')"><div class="sky">${stage}</div><div class="pulls">${cards}</div>${button('close', 'Continuer', { cls: 'go' })}</div>`;
   }
+  if (ui.info) return infoCard(ui.info);
   return '';
 }
