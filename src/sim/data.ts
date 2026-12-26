@@ -83,6 +83,7 @@ export const talentNodes = talents.branches.flatMap((b) => b.nodes);
 export const quests = questsJson as QuestDef[];
 export const maxBuildingLevel = buildingsJson.maxLevel;
 export const buildingLevelCap = buildingsJson.levelCap;
+export const milestone = buildingsJson.milestone;
 export const demolishRefund = buildingsJson.demolishRefund;
 export const greeds = balanceJson.greed as Record<Greed, { name: string; harvest: number; gauge: number; enemyPower: number }>;
 export const heroes = heroesJson as HeroDef[];

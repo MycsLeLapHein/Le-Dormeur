@@ -71,3 +71,6 @@
 - Berceuse : attente 90 s (vers 60 s avec niveaux), calme 6 à 20.
 - Ennemis = courbe de zone × (puissance équipe / puissance Prudent de la zone)^0,85 si > 1 ; la puissance compte tous les bonus de combat. Butin suit. 1 groupe sur 5 : +15 %, butin ×1,5.
 - « Rechercher une mise à jour » dans « Plus ».
+
+## 26/12 (0.14.0)
+- Paliers tous les 25 niveaux (buildings.json, `milestone`) : production ×2, autres effets +20 %. Les ennemis suivent via la puissance d'équipe.

@@ -1,5 +1,5 @@
 import { balance, buildingGrowth, buildingLevelCap, buildings, curve, demolishRefund, heroes, maxBuildingLevel, world, BUILDING_IDS, RESOURCE_IDS } from './data';
-import { buildingLevels, canPay, heroStats, noResources, ownedHero, pay, saturate, talent, teamSize } from './state';
+import { buildingLevels, effectiveLevels, canPay, heroStats, noResources, ownedHero, pay, saturate, talent, teamSize } from './state';
 import type { BuildingType, GameState, Resources } from './types';
 
 function scaled(cost: Partial<Resources>, factor: number): Resources {
@@ -131,7 +131,7 @@ export function instantHeal(state: GameState): boolean {
 }
 
 export const lullabyCalm = (state: GameState): number => {
-  const level = buildingLevels(state, 'berceuse');
+  const level = effectiveLevels(state, 'berceuse');
   const { calm, calmMax, calmHalf } = world.lullaby;
   if (!level) return 0;
   const full = calm + (calmMax - calm) * saturate(level - 1, calmHalf) + talent(state, 'lullaby');
@@ -141,7 +141,7 @@ export const lullabyCalm = (state: GameState): number => {
 /** Une berceuse mieux construite se rechante plus vite. */
 export const lullabyCooldown = (state: GameState): number => {
   const { cooldown, cooldownGain, calmHalf } = world.lullaby;
-  return Math.round(cooldown - cooldownGain * saturate(Math.max(0, buildingLevels(state, 'berceuse') - 1), calmHalf));
+  return Math.round(cooldown - cooldownGain * saturate(Math.max(0, effectiveLevels(state, 'berceuse') - 1), calmHalf));
 };
 export const canSing = (state: GameState): boolean =>
   lullabyCalm(state) > 0 && state.lullabyCooldown <= 0 && state.gauge > 0 && canPay(state, { ...noResources(), seve: world.lullaby.seve });

@@ -1,5 +1,5 @@
 // Création d'une partie et calculs partagés par toute la simulation.
-import { balance, buildings, curve, gacha, heroDef, heroes, talentNodes, traits, world, BUILDING_IDS, RESOURCE_IDS } from './data';
+import { balance, buildings, curve, milestone, gacha, heroDef, heroes, talentNodes, traits, world, BUILDING_IDS, RESOURCE_IDS } from './data';
 import type { BuildingType, GameState, GraftType, OwnedHero, Resources } from './types';
 
 export const noResources = (): Resources => ({ cristaux: 0, ecailles: 0, seve: 0 });
@@ -60,7 +60,17 @@ export function buildingLevels(state: GameState, type: BuildingType): number {
 export const talent = (state: GameState, key: string): number =>
   talentNodes.reduce((sum, n) => sum + (n.bonus[key] ?? 0) * (state.talents[n.id] ?? 0), 0);
 
-export const heroLevel = (state: GameState): number => 1 + buildingLevels(state, 'caserne') * (buildings.caserne.heroLevels ?? 0);
+/** Paliers atteints : un tous les 25 niveaux. */
+export const milestones = (level: number): number => Math.floor(level / milestone.every);
+/** Ce qu'un bâtiment vaut vraiment : la production double à chaque palier, les autres effets gagnent 20 %. */
+export function effectiveLevels(state: GameState, type: BuildingType): number {
+  const level = buildingLevels(state, type);
+  const def = buildings[type];
+  const producer = Boolean(def.produces || def.stardustPerHour);
+  return level * (producer ? milestone.production ** milestones(level) : 1 + milestone.effect * milestones(level));
+}
+
+export const heroLevel = (state: GameState): number => 1 + Math.floor(effectiveLevels(state, 'caserne') * (buildings.caserne.heroLevels ?? 0));
 export const levelFactor = (state: GameState): number => 1 + (heroLevel(state) - 1) * balance.levels.statPerLevel;
 export const teamSize = (state: GameState): number => {
   const barracks = buildingLevels(state, 'caserne');
@@ -80,7 +90,7 @@ export function heroStats(state: GameState, id: string): { maxHp: number; atk: n
   const def = heroDef(id);
   const owned = state.heroes.find((h) => h.id === id);
   const grafts = owned?.grafts ?? [];
-  const forge = 1 + buildingLevels(state, 'forge') * (buildings.forge.attackBonus ?? 0);
+  const forge = 1 + effectiveLevels(state, 'forge') * (buildings.forge.attackBonus ?? 0);
   const temper = def.temperament === 'courageux' ? traits.temperaments.courageux.atk : def.temperament === 'avare' ? traits.temperaments.avare.atk : 1;
   const level = heroScale(state, id);
   return {
@@ -100,12 +110,12 @@ export function pay(state: GameState, cost: Resources): boolean {
 export const saturate = (level: number, half: number): number => level / (level + half);
 export const healRate = (state: GameState): number => {
   const { healMax = 0, healHalf = 1 } = buildings.infirmerie;
-  return balance.healing.ratePerSecond * (1 + healMax * saturate(buildingLevels(state, 'infirmerie'), healHalf)) * (1 + talent(state, 'rest'));
+  return balance.healing.ratePerSecond * (1 + healMax * saturate(effectiveLevels(state, 'infirmerie'), healHalf)) * (1 + talent(state, 'rest'));
 };
 
 /** Somme d'un effet chiffré sur tous les bâtiments. */
 export const buildingTotal = (state: GameState, value: (type: (typeof BUILDING_IDS)[number]) => number): number =>
-  BUILDING_IDS.reduce((sum, type) => sum + buildingLevels(state, type) * value(type), 0);
+  BUILDING_IDS.reduce((sum, type) => sum + effectiveLevels(state, type) * value(type), 0);
 
 export const bestiaryStars = (state: GameState): number =>
   Object.values(state.kills).reduce((sum, n) => sum + world.bestiary.milestones.filter((m) => n >= m).length, 0);

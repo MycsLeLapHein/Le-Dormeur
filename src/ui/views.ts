@@ -1,16 +1,16 @@
 // Les écrans du panneau du bas et les fenêtres, en HTML. Aucune règle de jeu ici.
 import changelog from '../data/changelog.json';
-import { balance, curve, buildings, enemies, gacha, greeds, heroDef, heroes, maxBuildingLevel, talents, traits, world, zoneInfo, BUILDING_IDS, GRAFT_IDS, RARITY_IDS, RESOURCE_IDS, resources } from '../sim/data';
+import { balance, curve, buildings, enemies, gacha, greeds, heroDef, heroes, maxBuildingLevel, milestone, talents, traits, world, zoneInfo, BUILDING_IDS, GRAFT_IDS, RARITY_IDS, RESOURCE_IDS, resources } from '../sim/data';
 import {
   bestiaryStars, bondKey, priceOf, levelCap, buildingLevels, canPay, canSing, creature, dominantBuilding, dreamReady, harvesterBonus, heroLevel,
   heroStats, huntsBeforeDream, huntsBeforeWake, instantHealCost, isNight, lootMultiplier, lullabyCalm, nightChangeIn, overloaded,
   readyHeroes, summonCost, teamCount, teamSize, tileCost, type Pull,
-  enemyPowerOf, toughGroup, assist, resting, buildingTotal, canLearn, challenge, teamPower, wakesSoon, groupsBeforeWake, fastUnlocked, isAvailable, demolishGain, harvestBonus, openQuests, questProgress,
+  enemyPowerOf, toughGroup, assist, resting, buildingTotal, canLearn, challenge, teamPower, wakesSoon, milestones, groupsBeforeWake, fastUnlocked, isAvailable, demolishGain, harvestBonus, openQuests, questProgress,
 } from '../sim/game';
 import type { QuestDef } from '../sim/data';
 import { sound } from '../sound';
 import { installState } from '../install';
-import type { GameState, GraftType, Greed, OwnedHero, Resources } from '../sim/types';
+import type { BuildingType, GameState, GraftType, Greed, OwnedHero, Resources } from '../sim/types';
 import { art, buildingArt } from '../render/art';
 
 export type Tab = 'chasse' | 'village' | 'equipe' | 'talents' | 'capsules' | 'plus';
@@ -179,7 +179,15 @@ function villageView(s: GameState, ui: UiState): string {
       : button('build', `Améliorer au niveau ${level + 1} — ${price(cost)}<small>${def.effect} de plus</small>`, { arg: type, cls: 'wide', disabled: !canPay(s, cost) });
   const move = button('moving', ui.moving !== null ? 'Annuler' : '✋ Déplacer');
   const remove = button('demolish', ui.confirmDemolish ? `Confirmer<small>rend ${price(demolishGain(s, ui.tile))}</small>` : '🧹 Démolir');
-  return `${head}<div class="entry"><img src="${art[buildingArt(type, level)]}" alt=""><span>${def.name} <b>niv. ${level}</b><small>${def.effect} par niveau</small></span></div>${upgrade}<div class="row">${move}${remove}</div>`;
+  return `${head}<div class="entry"><img src="${art[buildingArt(type, level)]}" alt=""><span>${def.name} <b>niv. ${level}</b><small>${def.effect} par niveau</small><small>${milestoneText(def, level)}</small></span></div>${upgrade}<div class="row">${move}${remove}</div>`;
+}
+
+function milestoneText(def: (typeof buildings)[BuildingType], level: number): string {
+  const bonus = def.produces || def.stardustPerHour ? `production ×${milestone.production}` : `effet +${percent(milestone.effect)}`;
+  const reached = milestones(level);
+  const next = (reached + 1) * milestone.every;
+  const done = reached ? `⭐ ${reached} palier(s) atteint(s). ` : '';
+  return next > maxBuildingLevel ? done : `${done}Palier au niveau ${next} : ${bonus}`;
 }
 
 function talentView(s: GameState): string {

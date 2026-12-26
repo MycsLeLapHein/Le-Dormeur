@@ -83,3 +83,15 @@ describe('réveils à la chaîne', () => {
     expect(s.songs).toBe(0);
   });
 });
+
+describe('paliers de récompense', () => {
+  it('au niveau 25, la production double et les autres effets gagnent 20 %', () => {
+    const s = g.newGame(1);
+    s.tiles[0].building = { type: 'mine', level: 24 };
+    s.tiles[1].building = { type: 'forge', level: 25 };
+    expect(g.effectiveLevels(s, 'mine')).toBe(24);
+    expect(g.effectiveLevels(s, 'forge')).toBe(30);
+    s.tiles[0].building.level = 25;
+    expect(g.effectiveLevels(s, 'mine')).toBe(50);
+  });
+});
