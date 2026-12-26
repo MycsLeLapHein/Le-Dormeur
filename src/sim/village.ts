@@ -1,4 +1,4 @@
-import { balance, buildingGrowth, buildings, curve, demolishRefund, heroes, maxBuildingLevel, world, BUILDING_IDS, RESOURCE_IDS } from './data';
+import { balance, buildingGrowth, buildingLevelCap, buildings, curve, demolishRefund, heroes, maxBuildingLevel, world, BUILDING_IDS, RESOURCE_IDS } from './data';
 import { buildingLevels, canPay, heroStats, noResources, ownedHero, pay, talent, teamSize } from './state';
 import type { BuildingType, GameState, Resources } from './types';
 
@@ -13,6 +13,12 @@ export function buildingCost(type: BuildingType, currentLevel: number): Resource
   const early = Math.min(currentLevel, fromLevel - 1);
   return scaled(buildings[type].cost, buildingGrowth ** early * factor ** (currentLevel - early));
 }
+/** Les zones atteintes permettent de monter les bâtiments plus haut. */
+export function levelCap(state: GameState): number {
+  const { start, step, everyZones } = buildingLevelCap;
+  return Math.min(maxBuildingLevel, start + step * Math.floor(Math.max(0, state.counters.bestZone - 1) / everyZones));
+}
+
 export function tileCost(state: GameState): Resources {
   const bought = state.tiles.filter((t) => t.unlocked).length - balance.tiles.start;
   return scaled(balance.tiles.cost, balance.tiles.costGrowth ** bought);
@@ -47,7 +53,9 @@ export function build(state: GameState, index: number, type: BuildingType): bool
   const tile = state.tiles[index];
   if (!tile?.unlocked || (tile.building && tile.building.type !== type)) return false;
   const level = tile.building?.level ?? 0;
-  if (!isAvailable(state, type) || level >= maxBuildingLevel || !pay(state, buildingCost(type, level))) return false;
+  // Un seul bâtiment de chaque sorte : on l'améliore au lieu d'en construire un autre.
+  if (!tile.building && state.tiles.some((t) => t.building?.type === type)) return false;
+  if (!isAvailable(state, type) || level >= levelCap(state) || !pay(state, buildingCost(type, level))) return false;
   tile.building = { type, level: level + 1 };
   recruit(state);
   return true;

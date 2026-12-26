@@ -1,4 +1,4 @@
-import { balance, heroes, BUILDING_IDS, GRAFT_IDS, RESOURCE_IDS } from './data';
+import { balance, heroes, BUILDING_IDS, GRAFT_IDS, RESOURCE_IDS, maxBuildingLevel } from './data';
 import { newGame } from './state';
 import type { GameState } from './types';
 
@@ -24,6 +24,17 @@ function migrate(old: any): any {
     s.report = null;
   }
   return s;
+}
+
+/** Un seul bâtiment de chaque sorte : les doublons d'anciennes parties ajoutent leurs niveaux au plus haut. */
+function mergeDuplicates(s: GameState): void {
+  for (const type of BUILDING_IDS) {
+    const tiles = s.tiles.filter((t) => t.building?.type === type).sort((a, b) => b.building!.level - a.building!.level);
+    if (tiles.length < 2) continue;
+    const level = tiles.reduce((sum, t) => sum + t.building!.level, 0);
+    tiles[0].building!.level = Math.min(maxBuildingLevel, level);
+    for (const t of tiles.slice(1)) t.building = null;
+  }
 }
 
 /** Relit une sauvegarde ; lève une erreur si elle est abîmée. */
@@ -59,5 +70,6 @@ export function parseSave(text: string): GameState {
     s.heroes.length > 0 &&
     s.heroes.every((h) => isNumber(h.hp) && isNumber(h.stars) && Array.isArray(h.grafts) && h.grafts.every((g) => GRAFT_IDS.includes(g)) && heroes.some((d) => d.id === h.id));
   if (!ok) throw fail();
+  mergeDuplicates(s);
   return s;
 }

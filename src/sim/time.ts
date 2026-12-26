@@ -91,6 +91,16 @@ export function step(state: GameState, dt: number, safe = false, combatOnly = fa
     return events;
   }
   stepHunt(state, dt, events);
+  // Une chasse gagnée en avance compte quand même son réveil entier, comme annoncé sur les boutons.
+  if (!state.hunt && hunt.bossKilled && !hunt.dream) {
+    const left = (points * creature(state).gauge * (1 - talent(state, 'calm')) * Math.max(0, balance.hunt.duration - hunt.time)) / balance.hunt.duration;
+    const full = state.gauge + left;
+    state.gauge = safe ? Math.max(state.gauge, Math.min(world.offline.gaugeCap, full)) : Math.min(balance.gauge.max, full);
+    if (!safe && state.gauge >= balance.gauge.max - 1e-6) {
+      awaken(state);
+      events.push({ kind: 'awakening' });
+    }
+  }
   return events;
 }
 

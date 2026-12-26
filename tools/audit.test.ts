@@ -34,7 +34,7 @@ function manage(s: GameState): void {
       for (const type of types) {
         const level = t.building?.level ?? 0;
         const cost = g.buildingCost(type, level);
-        if (level < 25 && g.canPay(s, cost)) options.push({ total: total(cost) * (t.building ? 1 : 0.5), run: () => g.build(s, i, type) });
+        if (level < g.levelCap(s) && g.canPay(s, cost)) options.push({ total: total(cost) * (t.building ? 1 : 0.5), run: () => g.build(s, i, type) });
       }
     });
     options.sort((a, b) => a.total - b.total);

@@ -43,7 +43,7 @@
     },
     "observatoire": {
       "name": "Observatoire",
-      "effect": "prévoit le réveil, les rêves et la nuit",
+      "effect": "prévoit le réveil et les rêves ; +2 % de poussière des boss par niveau",
       "cost": {
         "cristaux": 90,
         "ecailles": 30
@@ -52,7 +52,8 @@
         "stat": "awakenings",
         "goal": 1,
         "text": "après le premier réveil"
-      }
+      },
+      "stardustBonus": 0.02
     },
     "mine": {
       "name": "Mine de cristal",
@@ -112,8 +113,8 @@
       "stardustPerHour": 30,
       "unlock": {
         "stat": "bestZone",
-        "goal": 3,
-        "text": "en atteignant La Queue"
+        "goal": 6,
+        "text": "en atteignant la zone 6"
       }
     },
     "lanterne": {
@@ -131,6 +132,11 @@
       }
     }
   },
-  "maxLevel": 25,
-  "demolishRefund": 0.5
+  "maxLevel": 100,
+  "demolishRefund": 0.5,
+  "levelCap": {
+    "start": 10,
+    "step": 5,
+    "everyZones": 4
+  }
 }

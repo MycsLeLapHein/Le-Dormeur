@@ -52,6 +52,8 @@ export interface Hunt {
   spawnIn: number;
   duoIn: number;
   bossSpawned: boolean;
+  /** Monstres ordinaires déjà entrés. */
+  spawned?: number;
   bossKilled: boolean;
   nextUid: number;
 }

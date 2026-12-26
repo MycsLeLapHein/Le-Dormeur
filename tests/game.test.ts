@@ -186,3 +186,30 @@ describe('arrivée des monstres', () => {
     expect(first - seen).toBeGreaterThanOrEqual(11);
   });
 });
+
+describe('bâtiments en double', () => {
+  it('une ancienne partie regroupe ses doublons sans perdre de niveaux', () => {
+    const s = newGame(1);
+    s.tiles[0].building = { type: 'forge', level: 3 };
+    s.tiles[1].building = { type: 'forge', level: 5 };
+    const loaded = parseSave(serialize(s));
+    expect(loaded.tiles[1].building).toEqual({ type: 'forge', level: 8 });
+    expect(loaded.tiles[0].building).toBeNull();
+  });
+});
+
+describe('fin de combat', () => {
+  it('la chasse s’arrête dès le boss et ses monstres vaincus, sans attendre la montre', () => {
+    const s = newGame(1);
+    s.tiles[0].building = { type: 'caserne', level: 10 };
+    startHunt(s);
+    let time = 0;
+    for (let i = 0; i < 600 && s.hunt; i++) {
+      step(s, 0.1);
+      time += 0.1;
+    }
+    expect(s.report?.outcome).toBe('victoire');
+    expect(time).toBeLessThan(balance.hunt.duration - 5);
+    expect(s.gauge).toBeGreaterThan(1.9);
+  });
+});

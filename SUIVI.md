@@ -49,3 +49,8 @@
 - Simulation 8 h (prudent/normal) : zone 10 vers 45 min, 20 vers 2 h 30, 30 vers 6 h.
 - À voir : vrais objets d'équipement (non faits).
 - À chaque mise en ligne : ajouter la version et les correctifs en tête de `src/data/changelog.json` (affichés dans « Plus »).
+
+## 26/12 (0.9.0)
+- Un seul bâtiment par type ; niveau max 100, plafond 10 + 5 toutes les 4 zones ; prix ×1,12 par niveau après 10.
+- Chasse : 10 monstres puis le boss, fin dès que tout est vaincu (limite cachée 60 s). Le réveil annoncé par chasse reste compté entier.
+- Réveil : 80 % des zones conservées.

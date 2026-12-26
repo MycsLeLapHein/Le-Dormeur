@@ -27,7 +27,7 @@ describe('difficulté', () => {
     s.zoneMax = 10;
     g.awaken(s);
     expect(g.heroStats(s, id).atk).toBeGreaterThan(before);
-    expect(s.zoneMax).toBe(6);
-    expect(s.zone).toBe(6);
+    expect(s.zoneMax).toBe(8);
+    expect(s.zone).toBe(8);
   });
 });

@@ -46,6 +46,7 @@ export interface BuildingDef {
   stardustPerHour?: number;
   /** Condition de déblocage ; absente, le bâtiment est disponible dès le départ. */
   unlock?: { stat: string; goal: number; text: string };
+  stardustBonus?: number;
   produces?: Partial<Resources>;
 }
 export interface TalentNode {
@@ -77,6 +78,7 @@ export const talents = talentsJson as unknown as {
 export const talentNodes = talents.branches.flatMap((b) => b.nodes);
 export const quests = questsJson as QuestDef[];
 export const maxBuildingLevel = buildingsJson.maxLevel;
+export const buildingLevelCap = buildingsJson.levelCap;
 export const demolishRefund = buildingsJson.demolishRefund;
 export const greeds = balanceJson.greed as Record<Greed, { name: string; harvest: number; gauge: number; enemyPower: number }>;
 export const heroes = heroesJson as HeroDef[];

@@ -1,8 +1,8 @@
 // Déroulé d'une chasse ou d'un combat de rêve : tout est automatique.
-import { balance, enemies, enemyAttackEvery, greeds, heroDef, heroes, talents, traits, world, zoneInfo, GRAFT_IDS, RESOURCE_IDS } from './data';
+import { balance, buildings, enemies, enemyAttackEvery, greeds, heroDef, heroes, talents, traits, world, zoneInfo, GRAFT_IDS, RESOURCE_IDS } from './data';
 import { adjustDifficulty, assist, enemyScale } from './difficulty';
 import { dominantBuilding, dreamReady, isNight } from './dreams';
-import { creature, harvestBonus, heroScale, heroStats, noResources, overloaded, pick, random, talent } from './state';
+import { buildingTotal, creature, harvestBonus, heroScale, heroStats, noResources, overloaded, pick, random, talent } from './state';
 import type { BuildingType, Enemy, Fighter, GameEvent, GameState, Greed, Report } from './types';
 
 export const readyHeroes = (state: GameState) => state.heroes.filter((h) => h.inTeam && h.hp >= balance.hunt.minHpToJoin);
@@ -269,7 +269,7 @@ function endHunt(state: GameState, defeated: boolean, events: GameEvent[]): void
     if (defeated) report.outcome = 'defaite';
     if (hunt.bossKilled) {
       report.outcome = 'victoire';
-      report.stardust = Math.round(rewards.bossStardust * creature(state).stardust * (night ? rewards.nightStardust : 1) * (1 + talent(state, 'stardust')));
+      report.stardust = Math.round(rewards.bossStardust * creature(state).stardust * (night ? rewards.nightStardust : 1) * (1 + talent(state, 'stardust')) * (1 + buildingTotal(state, (t) => buildings[t].stardustBonus ?? 0)));
       if (night) report.pearls = rewards.nightPearls;
       // La première victoire donne toujours une greffe, pour les découvrir.
       if (state.bossKills === 0 || random(state) < traits.graftDrop + talent(state, 'graft')) report.graft = pick(state, GRAFT_IDS);
@@ -307,12 +307,17 @@ export function stepHunt(state: GameState, dt: number, events: GameEvent[]): voi
     }
   } else {
     hunt.spawnIn -= dt;
-    if (!hunt.bossSpawned && hunt.time >= balance.hunt.bossAt) {
+    const cleared = (hunt.spawned ?? 0) >= balance.hunt.wave && hunt.enemies.length === 0;
+    if (!hunt.bossSpawned && (cleared || hunt.time >= balance.hunt.bossAt)) {
       hunt.bossSpawned = true;
       spawn(state, 'boss');
-    } else if (!hunt.bossSpawned && hunt.spawnIn <= 0 && hunt.enemies.length < balance.hunt.maxEnemies) {
+    }
+    const waiting = balance.hunt.wave - (hunt.spawned ?? 0);
+    // Écran vide : la suite arrive tout de suite, on n'attend jamais devant rien.
+    if (!hunt.bossSpawned && waiting > 0 && (hunt.spawnIn <= 0 || hunt.enemies.length === 0) && hunt.enemies.length < balance.hunt.maxEnemies) {
       spawn(state, pick(state, zoneInfo(hunt.zone).mix));
       hunt.spawnIn = balance.hunt.spawnEvery;
+      hunt.spawned = (hunt.spawned ?? 0) + 1;
     }
   }
 
@@ -322,5 +327,6 @@ export function stepHunt(state: GameState, dt: number, events: GameEvent[]): voi
   for (const e of [...hunt.enemies]) enemyTurn(state, e, dt, events);
 
   if (hunt.fighters.every((f) => f.hp <= 0)) endHunt(state, true, events);
-  else if (hunt.time >= balance.hunt.duration - 1e-6 || (hunt.dream && hunt.bossKilled)) endHunt(state, false, events);
+  // Tout le monde est vaincu : le combat s'arrête aussitôt. La limite de temps n'est qu'un garde-fou.
+  else if ((hunt.bossKilled && hunt.enemies.every((e) => e.hp <= 0)) || hunt.time >= balance.hunt.timeLimit - 1e-6) endHunt(state, false, events);
 }

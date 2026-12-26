@@ -8,7 +8,9 @@
     "defeatLootKept": 0.5,
     "minHpToJoin": 0.2,
     "bossWinsPerZone": 3,
-    "enemyArrival": 1.2
+    "enemyArrival": 1.2,
+    "wave": 10,
+    "timeLimit": 60
   },
   "greed": {
     "prudent": {

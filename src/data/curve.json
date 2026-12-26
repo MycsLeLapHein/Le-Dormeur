@@ -1,13 +1,31 @@
 {
-  "enemy": { "linear": 0.3, "square": 0.02, "damageExponent": 0.9 },
-  "loot": { "linear": 0.35, "square": 0.01 },
-  "assist": {
-    "min": 0.76, "max": 1.15,
-    "defeatsBeforeHelp": 2, "helpStep": 0.08,
-    "easyWinsBeforeRaise": 3, "raiseStep": 0.05, "easyHealth": 0.8
+  "enemy": {
+    "linear": 0.3,
+    "square": 0.02,
+    "damageExponent": 0.9
   },
-  "power": { "advised": 90, "hard": 0.92, "easy": 1.15 },
+  "loot": {
+    "linear": 0.35,
+    "square": 0.01
+  },
+  "assist": {
+    "min": 0.76,
+    "max": 1.15,
+    "defeatsBeforeHelp": 2,
+    "helpStep": 0.08,
+    "easyWinsBeforeRaise": 3,
+    "raiseStep": 0.05,
+    "easyHealth": 0.8
+  },
+  "power": {
+    "advised": 90,
+    "hard": 0.92,
+    "easy": 1.15
+  },
   "awakeningHeroBonus": 0.1,
-  "awakeningKeptZones": 0.6,
-  "buildingLateGrowth": { "fromLevel": 10, "factor": 1.3 }
+  "awakeningKeptZones": 0.8,
+  "buildingLateGrowth": {
+    "fromLevel": 10,
+    "factor": 1.12
+  }
 }

@@ -2,7 +2,7 @@
 import changelog from '../data/changelog.json';
 import { balance, buildings, enemies, gacha, greeds, heroDef, heroes, maxBuildingLevel, talents, traits, world, zoneInfo, BUILDING_IDS, GRAFT_IDS, RARITY_IDS, RESOURCE_IDS, resources } from '../sim/data';
 import {
-  bestiaryStars, bondKey, buildingCost, buildingLevels, canPay, canSing, creature, dominantBuilding, dreamReady, harvesterBonus, heroLevel,
+  bestiaryStars, bondKey, buildingCost, levelCap, buildingLevels, canPay, canSing, creature, dominantBuilding, dreamReady, harvesterBonus, heroLevel,
   heroStats, huntsBeforeDream, huntsBeforeWake, instantHealCost, isNight, lootMultiplier, lullabyCalm, nightChangeIn, overloaded,
   readyHeroes, summonCost, teamCount, teamSize, tileCost, type Pull,
   advisedPower, assist, buildingTotal, canLearn, challenge, teamPower, fastUnlocked, isAvailable, demolishGain, harvestBonus, openQuests, questProgress,
@@ -65,7 +65,7 @@ function hint(s: GameState): string {
   if (dreamReady(s)) return 'La bête rêve ! Affrontez son rêve pour des récompenses rares.';
   if (s.stardust >= summonCost(1)) return 'Vous avez de la poussière d’étoiles : semez un grain (onglet Invoquer).';
   const canBuild = s.tiles.some(
-    (t) => t.unlocked && (t.building ? canPay(s, buildingCost(t.building.type, t.building.level)) : canPay(s, buildingCost('forge', 0)) || canPay(s, buildingCost('infirmerie', 0))),
+    (t) => t.unlocked && (t.building ? t.building.level < levelCap(s) && canPay(s, buildingCost(t.building.type, t.building.level)) : (['forge', 'infirmerie'] as const).some((type) => buildingLevels(s, type) === 0 && canPay(s, buildingCost(type, 0)))),
   );
   if (canBuild) return 'Vous pouvez construire ou améliorer (onglet Village).';
   return 'Plus vous êtes avide, plus vous récoltez… et plus la bête se réveille.';
@@ -116,7 +116,7 @@ function huntView(s: GameState): string {
     const boss = hunt.enemies.find((e) => e.type === 'boss' || e.type.startsWith('reve-'));
     const bossName = boss ? ` · ${boss.type === 'boss' ? zoneInfo(hunt.zone).boss : enemies[boss.type].name} !` : '';
     const loot = RESOURCE_IDS.map((r) => `${resources[r].icon} ${Math.round(hunt.loot[r])}`).join('  ');
-    go = button('', `${hunt.dream ? 'Combat de rêve' : 'Chasse en cours'} ${Math.max(0, Math.ceil(balance.hunt.duration - hunt.time))} s${bossName}<small>${loot}</small>`, { cls: 'go', disabled: true });
+    go = button('', `${hunt.dream ? 'Combat de rêve' : `Chasse en cours · ${Math.max(0, balance.hunt.wave - (hunt.spawned ?? 0)) + hunt.enemies.length + (hunt.bossSpawned ? 0 : 1)} à vaincre`}${bossName}<small>${loot}</small>`, { cls: 'go', disabled: true });
   } else {
     go = button('hunt', 'Partir à la chasse', { cls: 'go', disabled: readyHeroes(s).length === 0 });
   }
@@ -150,21 +150,21 @@ function villageView(s: GameState, ui: UiState): string {
   }
   if (!tile.building) {
     // Les bâtiments disponibles d'abord, puis ceux à débloquer avec leur condition.
-    const choices = [...BUILDING_IDS].sort((a, b) => Number(isAvailable(s, b)) - Number(isAvailable(s, a))).map((type) => {
+    const choices = BUILDING_IDS.filter((type) => buildingLevels(s, type) === 0).sort((a, b) => Number(isAvailable(s, b)) - Number(isAvailable(s, a))).map((type) => {
       if (!isAvailable(s, type)) {
         return button('', `<img src="${art[buildingArt(type, 1)]}" alt=""><span>🔒 ${buildings[type].name}<small>Se débloque ${buildings[type].unlock!.text}</small></span>`, { cls: 'card-build', disabled: true });
       }
       const cost = buildingCost(type, 0);
       return button('build', `<img src="${art[buildingArt(type, 1)]}" alt=""><span>${buildings[type].name}<small>${buildings[type].effect}</small><small>${price(cost)}</small></span>`, { arg: type, cls: 'card-build', disabled: !canPay(s, cost) });
     }).join('');
-    return head + choices;
+    return head + (choices || '<p class="hint">Tous les bâtiments sont construits : améliorez-les.</p>');
   }
   const { type, level } = tile.building;
   const def = buildings[type];
   const cost = buildingCost(type, level);
   const upgrade =
-    level >= maxBuildingLevel
-      ? button('', 'Niveau maximum atteint', { cls: 'wide', disabled: true })
+    level >= levelCap(s)
+      ? button('', levelCap(s) < maxBuildingLevel ? 'Niveau maximum pour le moment<small>Ouvrez de nouvelles zones pour monter plus haut</small>' : 'Niveau maximum atteint', { cls: 'wide', disabled: true })
       : button('build', `Améliorer au niveau ${level + 1} — ${price(cost)}<small>${def.effect} de plus</small>`, { arg: type, cls: 'wide', disabled: !canPay(s, cost) });
   const move = button('moving', ui.moving !== null ? 'Annuler' : '✋ Déplacer');
   const remove = button('demolish', ui.confirmDemolish ? `Confirmer<small>rend ${price(demolishGain(s, ui.tile))}</small>` : '🧹 Démolir');

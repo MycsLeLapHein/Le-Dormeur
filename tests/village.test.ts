@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { heroes, maxBuildingLevel, quests, talentNodes, zones, enemies } from '../src/sim/data';
-import { build, claim, demolish, heroStats, isAvailable, learn, moveBuilding, newGame, openQuests, resetTalents, startHunt, step, tick, unlockTile } from '../src/sim/game';
+import { levelCap, build, claim, demolish, heroStats, isAvailable, learn, moveBuilding, newGame, openQuests, resetTalents, startHunt, step, tick, unlockTile } from '../src/sim/game';
 
 const rich = (seed = 1) => {
   const s = newGame(seed);
@@ -28,8 +28,11 @@ describe('village de gestion', () => {
     const before = s.resources.cristaux;
     expect(demolish(s, 0)).toBe(true);
     expect(s.resources.cristaux).toBe(before + 25);
-    for (let i = 0; i < 40; i++) { Object.assign(s.resources, rich().resources); build(s, 0, 'forge'); };
-    expect(s.tiles[0].building?.level).toBe(maxBuildingLevel);
+    for (let i = 0; i < 40; i++) { Object.assign(s.resources, rich().resources); build(s, 0, 'forge'); }
+    expect(s.tiles[0].building?.level).toBe(levelCap(s));
+    expect(build(s, 1, 'forge')).toBe(false);
+    s.counters.bestZone = 200;
+    expect(levelCap(s)).toBe(maxBuildingLevel);
   });
 
   it('les bâtiments de production produisent avec le temps', () => {
