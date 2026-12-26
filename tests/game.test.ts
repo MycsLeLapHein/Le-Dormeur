@@ -68,9 +68,9 @@ describe('récolte et jauge', () => {
     const [p, n, g] = (['prudent', 'normal', 'goinfre'] as const).map(run);
     expect(n.total).toBeGreaterThan(p.total);
     expect(g.total).toBeGreaterThan(n.total);
-    expect(p.gauge).toBeCloseTo(2, 0);
-    expect(n.gauge).toBeCloseTo(4, 0);
-    expect(g.gauge).toBeCloseTo(8, 0);
+    expect(p.gauge).toBeCloseTo(1.5, 1);
+    expect(n.gauge).toBeCloseTo(3, 1);
+    expect(g.gauge).toBeCloseTo(6, 1);
   });
 
   it('la jauge redescend au repos, deux fois plus vite sur la baleine', () => {
@@ -210,6 +210,6 @@ describe('fin de combat', () => {
     }
     expect(s.report?.outcome).toBe('victoire');
     expect(time).toBeLessThan(balance.hunt.duration - 5);
-    expect(s.gauge).toBeGreaterThan(1.9);
+    expect(s.gauge).toBeGreaterThan(1.4);
   });
 });

@@ -62,6 +62,8 @@ export function build(state: GameState, index: number, type: BuildingType): bool
   if (!tile.building && state.tiles.some((t) => t.building?.type === type)) return false;
   if (!isAvailable(state, type) || level >= levelCap(state) || !pay(state, priceOf(state, type, level))) return false;
   tile.building = { type, level: level + 1 };
+  // Agrandir le village berce un peu la bête.
+  state.gauge = Math.max(0, state.gauge - balance.gauge.buildRelief);
   recruit(state);
   return true;
 }
@@ -131,7 +133,15 @@ export function instantHeal(state: GameState): boolean {
 export const lullabyCalm = (state: GameState): number => {
   const level = buildingLevels(state, 'berceuse');
   const { calm, calmMax, calmHalf } = world.lullaby;
-  return level ? Math.round(calm + (calmMax - calm) * saturate(level - 1, calmHalf)) + talent(state, 'lullaby') : 0;
+  if (!level) return 0;
+  const full = calm + (calmMax - calm) * saturate(level - 1, calmHalf) + talent(state, 'lullaby');
+  const { wear, minShare } = world.lullaby;
+  return Math.round(full * Math.max(minShare, wear ** (state.songs ?? 0)));
+};
+/** Une berceuse mieux construite se rechante plus vite. */
+export const lullabyCooldown = (state: GameState): number => {
+  const { cooldown, cooldownGain, calmHalf } = world.lullaby;
+  return Math.round(cooldown - cooldownGain * saturate(Math.max(0, buildingLevels(state, 'berceuse') - 1), calmHalf));
 };
 export const canSing = (state: GameState): boolean =>
   lullabyCalm(state) > 0 && state.lullabyCooldown <= 0 && state.gauge > 0 && canPay(state, { ...noResources(), seve: world.lullaby.seve });
@@ -139,6 +149,7 @@ export function sing(state: GameState): boolean {
   if (!canSing(state)) return false;
   pay(state, { ...noResources(), seve: world.lullaby.seve });
   state.gauge = Math.max(0, state.gauge - lullabyCalm(state));
-  state.lullabyCooldown = world.lullaby.cooldown;
+  state.lullabyCooldown = lullabyCooldown(state);
+  state.songs = (state.songs ?? 0) + 1;
   return true;
 }

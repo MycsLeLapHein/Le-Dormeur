@@ -1,6 +1,6 @@
 // Déroulé d'une chasse ou d'un combat de rêve : tout est automatique.
-import { balance, buildings, enemies, enemyAttackEvery, greeds, heroDef, heroes, talents, traits, world, zoneInfo, GRAFT_IDS, RESOURCE_IDS } from './data';
-import { adjustDifficulty, assist, enemyScale } from './difficulty';
+import { balance, buildings, curve, enemies, enemyAttackEvery, greeds, heroDef, heroes, talents, traits, world, zoneInfo, GRAFT_IDS, RESOURCE_IDS } from './data';
+import { adjustDifficulty, assist, catchUp, enemyScale, toughGroup } from './difficulty';
 import { dominantBuilding, dreamReady, isNight } from './dreams';
 import { buildingTotal, creature, harvestBonus, heroScale, heroStats, noResources, overloaded, pick, random, talent } from './state';
 import type { BuildingType, Enemy, Fighter, GameEvent, GameState, Greed, Report } from './types';
@@ -38,14 +38,14 @@ export const startDream = (state: GameState): boolean => dreamReady(state) && be
 function spawn(state: GameState, type: string): void {
   const hunt = state.hunt!;
   const def = enemies[type];
-  const scale = enemyScale(state, hunt.zone, hunt.greed);
+  const scale = enemyScale(state, hunt.zone, hunt.greed, Boolean(hunt.dream));
   const maxHp = Math.round(def.hp * scale.hp * creature(state).enemyHp);
   hunt.enemies.push({ uid: hunt.nextUid++, type, hp: maxHp, maxHp, dmg: def.dmg * scale.dmg, cooldown: enemyAttackEvery, abilityCooldown: 5, arriving: balance.hunt.enemyArrival });
 }
 
 export function lootMultiplier(state: GameState, greed: Greed, zone: number, harvester: number): number {
   // Des ennemis corsés par l'ajustement rapportent davantage (jamais moins quand il aide).
-  return greeds[greed].harvest * zoneInfo(zone).loot * Math.max(1, assist(state)) * (1 + harvester) * harvestBonus(state);
+  return greeds[greed].harvest * zoneInfo(zone).loot * Math.max(1, assist(state)) * catchUp(state, zone) * (toughGroup(state) ? curve.tough.loot : 1) * (1 + harvester) * harvestBonus(state);
 }
 /** Meilleur bonus de récolteur parmi les héros donnés. */
 export const harvesterBonus = (ids: string[]): number => Math.max(0, ...ids.map((id) => heroes.find((h) => h.id === id)?.harvestBonus ?? 0));

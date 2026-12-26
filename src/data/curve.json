@@ -27,5 +27,13 @@
   "buildingLateGrowth": {
     "fromLevel": 10,
     "factor": 1.12
+  },
+  "match": {
+    "follow": 0.85
+  },
+  "tough": {
+    "every": 5,
+    "strength": 1.15,
+    "loot": 1.5
   }
 }

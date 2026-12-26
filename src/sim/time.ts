@@ -1,6 +1,7 @@
 // Le temps qui passe : jeu actif, grand réveil et absence.
 import { balance, buildings, curve, greeds, talents, world, zoneInfo, GRAFT_IDS, RESOURCE_IDS } from './data';
 import { stepHunt } from './combat';
+import { afterHunt, autoStep, stopAuto } from './auto';
 import { rememberUnlocks } from './village';
 import { creature, healRate, noResources, pick, random, harvestBonus, buildingTotal, talent } from './state';
 import type { GameEvent, GameState, OfflineReport } from './types';
@@ -37,11 +38,13 @@ export function awaken(state: GameState): void {
   state.zoneMax = Math.floor(state.zoneMax * curve.awakeningKeptZones);
   state.zone = state.zoneMax;
   state.zoneWins = 0;
+  state.songs = 0;
   state.assist = 1;
   state.streak = 0;
   state.greed = 'prudent';
   state.hunt = null;
   state.report = null;
+  stopAuto(state);
   state.awakening = { lostLevels, lostBuildings, lostResources, stardust: wakeDust };
 }
 
@@ -85,31 +88,34 @@ export function step(state: GameState, dt: number, safe = false, combatOnly = fa
     return events;
   }
   const points = hunt.dream ? world.dreams.gauge : greeds[hunt.greed].gauge;
-  const next = state.gauge + (points * creature(state).gauge * (1 - talent(state, 'calm')) * dt) / balance.hunt.duration;
+  const rate = (points * creature(state).gauge * (1 - talent(state, 'calm'))) / balance.hunt.duration;
+  rise(state, rate * dt, safe, events);
+  if (!state.hunt) return events;
+  stepHunt(state, dt, events);
+  if (!state.hunt) {
+    // Une chasse gagnée en avance compte quand même son réveil entier, comme annoncé sur les boutons.
+    const before = state.awakenings;
+    if (hunt.bossKilled && !hunt.dream) rise(state, rate * Math.max(0, balance.hunt.duration - hunt.time), safe, events);
+    if (state.awakenings === before) afterHunt(state);
+  }
+  return events;
+}
+
+/** `safe` : en l'absence du joueur, la jauge ne dépasse pas le plafond et la bête ne se réveille pas. */
+function rise(state: GameState, amount: number, safe: boolean, events: GameEvent[]): void {
+  const next = state.gauge + amount;
   state.gauge = safe ? Math.max(state.gauge, Math.min(world.offline.gaugeCap, next)) : next;
   if (!safe && state.gauge >= balance.gauge.max - 1e-6) {
     awaken(state);
     events.push({ kind: 'awakening' });
-    return events;
   }
-  stepHunt(state, dt, events);
-  // Une chasse gagnée en avance compte quand même son réveil entier, comme annoncé sur les boutons.
-  if (!state.hunt && hunt.bossKilled && !hunt.dream) {
-    const left = (points * creature(state).gauge * (1 - talent(state, 'calm')) * Math.max(0, balance.hunt.duration - hunt.time)) / balance.hunt.duration;
-    const full = state.gauge + left;
-    state.gauge = safe ? Math.max(state.gauge, Math.min(world.offline.gaugeCap, full)) : Math.min(balance.gauge.max, full);
-    if (!safe && state.gauge >= balance.gauge.max - 1e-6) {
-      awaken(state);
-      events.push({ kind: 'awakening' });
-    }
-  }
-  return events;
 }
 
 export const fastUnlocked = (state: GameState): boolean => state.awakenings > 0;
 
 /** Un pas de jeu actif, avec le combat doublé si le ×2 est enclenché. */
 export function tick(state: GameState, dt: number): GameEvent[] {
+  autoStep(state, dt);
   const events = step(state, dt);
   if (state.fast && fastUnlocked(state) && state.hunt) events.push(...step(state, dt, false, true));
   return events;

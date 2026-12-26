@@ -66,10 +66,13 @@
   },
   "lullaby": {
     "seve": 20,
-    "calm": 8,
-    "cooldown": 180,
-    "calmMax": 30,
-    "calmHalf": 10
+    "calm": 6,
+    "cooldown": 90,
+    "calmMax": 20,
+    "calmHalf": 10,
+    "cooldownGain": 30,
+    "wear": 0.85,
+    "minShare": 0.25
   },
   "bestiary": {
     "milestones": [

@@ -63,3 +63,11 @@
 ## 26/12 (0.11.0)
 - Arbre : 40 talents (Combat, Récolte, Sommeil, Fées, Village) ; les deux derniers de chaque branche s'excluent (1 rang). Validé par Mycs ; fées et mobs en plus : pas encore.
 - 0.12.0 : toucher une ressource ou la jauge ouvre une fiche (à quoi elle sert, comment l’obtenir).
+
+## 26/12 (0.13.0)
+- Chasse en continu (pause 6 s, repos sous 60 % de vie, recul d'une zone après 2 défaites, retour après 5 victoires). Rêve à toucher à la main ; arrêt automatique au réveil.
+- Réveil (inchangé : pertes et gains) ; les ennemis prennent le même +10 % (vie et dégâts) que les fées par réveil. Berceuse : −15 % d’effet à chaque chant (au moins 25 %), remis à zéro au réveil.
+- Jauge : Prudent 1,5, Normal 3, Goinfre 6 par chasse ; la chasse en continu s’arrête avant un groupe qui réveillerait la bête (réveil inchangé ; choix en attente auprès de Mycs) ; −1 par amélioration de bâtiment.
+- Berceuse : attente 90 s (vers 60 s avec niveaux), calme 6 à 20.
+- Ennemis = courbe de zone × (puissance équipe / puissance Prudent de la zone)^0,85 si > 1 ; la puissance compte tous les bonus de combat. Butin suit. 1 groupe sur 5 : +15 %, butin ×1,5.
+- « Rechercher une mise à jour » dans « Plus ».

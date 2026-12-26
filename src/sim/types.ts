@@ -116,6 +116,14 @@ export interface GameState {
   fast?: boolean;
   /** Victoires contre le boss de la dernière zone ouverte. */
   zoneWins?: number;
+  /** Berceuses chantées depuis le dernier réveil : la bête s'y habitue. */
+  songs?: number;
+  /** Chasse en continu : pause restante, rêve demandé, séries de défaites et de victoires. */
+  auto?: boolean;
+  wait?: number;
+  dreamQueued?: boolean;
+  lostRow?: number;
+  retreatWins?: number;
   /** Ajustement automatique de la difficulté (1 par défaut) et série en cours. */
   assist?: number;
   streak?: number;

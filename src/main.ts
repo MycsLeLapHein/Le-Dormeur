@@ -2,13 +2,13 @@ import changelog from './data/changelog.json';
 import './style.css';
 import { balance, buildings } from './sim/data';
 import {
-  addGraft, applyOffline, build, claim, craftGraft, demolish, learn, moveBuilding, resetTalents, instantHeal, isNight, newGame, removeGraft, sing, startDream, startHunt, summon, tick, toggleTeam, unlockTile,
+  addGraft, applyOffline, build, claim, craftGraft, demolish, learn, moveBuilding, resetTalents, instantHeal, isNight, newGame, removeGraft, sing, askDream, startAuto, stopAuto, summon, tick, toggleTeam, unlockTile,
 } from './sim/game';
 import { parseSave, serialize } from './sim/save';
 import type { BuildingType, GameEvent, GameState, GraftType, Greed } from './sim/types';
 import { Scene } from './render/scene';
 import { sound } from './sound';
-import { watchUpdates } from './update';
+import { checkUpdate, watchUpdates } from './update';
 import { promptInstall, setupInstall } from './install';
 import { morph } from './ui/morph';
 import { bannerText, modalView, panelView, tabsView, topView, type Tab, type UiState } from './ui/views';
@@ -33,7 +33,7 @@ function load(): GameState {
 }
 
 let state = load();
-const ui: UiState = { tab: 'chasse', tile: 0, hero: '', pulls: [], confirmReset: false, moving: null, confirmDemolish: false, message: '', info: '' };
+const ui: UiState = { tab: 'chasse', tile: 0, hero: '', pulls: [], confirmReset: false, moving: null, confirmDemolish: false, update: '', message: '', info: '' };
 
 const save = () => localStorage.setItem(SAVE_KEY, serialize(state));
 
@@ -105,7 +105,8 @@ const actions: Record<string, (arg: string) => void> = {
   info: (arg) => (ui.info = arg),
   greed: (arg) => (state.greed = arg as Greed),
   zone: (arg) => (state.zone = Math.max(0, Math.min(state.zoneMax, state.zone + Number(arg)))),
-  hunt: () => startHunt(state),
+  hunt: () => startAuto(state),
+  stop: () => stopAuto(state),
   fast: () => (state.fast = !state.fast),
   install: () => void promptInstall(),
   // La partie est enregistrée juste après l'action, puis la page se recharge.
@@ -125,7 +126,7 @@ const actions: Record<string, (arg: string) => void> = {
   claim: (arg) => claim(state, arg) && sound.play('quest'),
   mute: () => sound.toggle(),
   heal: () => instantHeal(state),
-  dream: () => startDream(state) && sound.play('dream'),
+  dream: () => askDream(state) && sound.play('dream'),
   sing: () => sing(state) && sound.play('lullaby'),
   hero: (arg) => (ui.hero = ui.hero === arg ? '' : arg),
   team: (arg) => toggleTeam(state, arg),
@@ -141,6 +142,15 @@ const actions: Record<string, (arg: string) => void> = {
   summon: (arg) => {
     ui.pulls = summon(state, arg === '10' ? 10 : 1);
     if (ui.pulls.length) sound.play(ui.pulls.some((p) => p.rarity === 'epique' || p.rarity === 'legendaire') ? 'summon-rare' : 'summon');
+  },
+  check: async () => {
+    ui.update = 'Recherche…';
+    refresh();
+    const found = await checkUpdate();
+    const texts = { nouvelle: '✨ Nouvelle version trouvée : touchez « Redémarrer » en haut.', 'à jour': `✅ Vous avez la dernière version (${changelog[0].version}).`, 'hors ligne': '❌ Pas de réseau, réessayez plus tard.' };
+    ui.update = texts[found];
+    if (found === 'nouvelle') $('update').hidden = false;
+    refresh();
   },
   export: exportFile,
   copy: async () => {

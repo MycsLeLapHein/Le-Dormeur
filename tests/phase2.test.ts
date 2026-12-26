@@ -169,7 +169,7 @@ describe('rêves, créatures, village', () => {
     expect(sing(s)).toBe(false);
     build(s, 0, 'berceuse');
     expect(sing(s)).toBe(true);
-    expect(s.gauge).toBe(52);
+    expect(s.gauge).toBe(53);
     expect(sing(s)).toBe(false);
   });
 

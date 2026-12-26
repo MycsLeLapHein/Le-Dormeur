@@ -16,19 +16,19 @@
     "prudent": {
       "name": "Prudent",
       "harvest": 1,
-      "gauge": 2,
+      "gauge": 1.5,
       "enemyPower": 1
     },
     "normal": {
       "name": "Normal",
       "harvest": 1.6,
-      "gauge": 4,
+      "gauge": 3,
       "enemyPower": 1.15
     },
     "goinfre": {
       "name": "Goinfre",
       "harvest": 2.5,
-      "gauge": 8,
+      "gauge": 6,
       "enemyPower": 1.35
     }
   },
@@ -37,11 +37,11 @@
     "decayPerSecond": 0.01,
     "shiver": 50,
     "quake": 75,
-    "eye": 90
+    "eye": 90,
+    "buildRelief": 1
   },
   "awakening": {
     "harvestBonus": 0.15,
-    "enemyHpBonus": 0.08,
     "keptShare": 0.5
   },
   "healing": {
@@ -58,5 +58,11 @@
       "cristaux": 60
     },
     "costGrowth": 1.4
+  },
+  "auto": {
+    "pause": 6,
+    "restHealth": 0.6,
+    "retreatAfterDefeats": 2,
+    "returnAfterWins": 5
   }
 }

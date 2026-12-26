@@ -4,7 +4,7 @@ import type { GameState } from './types';
 
 export function canLearn(state: GameState, node: TalentNode): boolean {
   return (
-    !state.hunt &&
+    (!state.hunt || state.auto === true) &&
     state.talentPoints > 0 &&
     (state.talents[node.id] ?? 0) < (node.maxRank ?? talents.maxRank) &&
     !(node.excludes && state.talents[node.excludes]) &&

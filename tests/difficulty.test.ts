@@ -48,3 +48,38 @@ describe('bonus de bâtiments bornés', () => {
     expect(g.advisedPower(s, 5, 'normal')).toBeGreaterThan(before);
   });
 });
+
+describe('les ennemis suivent l’équipe', () => {
+  it('forge, talents et étoiles rendent aussi les ennemis plus forts, sans rattraper tout à fait', () => {
+    const s = g.newGame(1);
+    const power = g.teamPower(s);
+    const enemy = g.enemyPowerOf(s, 0, 'prudent');
+    s.tiles[0].building = { type: 'forge', level: 20 };
+    s.talents = { lames: 3, elan: 3 };
+    for (const h of s.heroes) h.stars = 5;
+    const ratio = g.teamPower(s) / power;
+    const follow = g.enemyPowerOf(s, 0, 'prudent') / enemy;
+    expect(follow).toBeGreaterThan(ratio * 0.75);
+    expect(follow).toBeLessThan(ratio);
+  });
+});
+
+describe('réveils à la chaîne', () => {
+  it('les ennemis prennent le même multiplicateur que les fées', () => {
+    const s = g.newGame(1);
+    const ratio = () => g.teamPower(s) / g.enemyPowerOf(s, 0, 'prudent');
+    const first = ratio();
+    s.awakenings = 10;
+    expect(ratio()).toBeCloseTo(first, 1);
+  });
+
+  it('la bête s’habitue à la berceuse, et oublie au réveil', () => {
+    const s = g.newGame(1);
+    s.tiles[0].building = { type: 'berceuse', level: 5 };
+    const full = g.lullabyCalm(s);
+    s.songs = 20;
+    expect(g.lullabyCalm(s)).toBeLessThan(full / 2);
+    g.awaken(s);
+    expect(s.songs).toBe(0);
+  });
+});

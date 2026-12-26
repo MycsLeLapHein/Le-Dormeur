@@ -1,11 +1,11 @@
 // Les écrans du panneau du bas et les fenêtres, en HTML. Aucune règle de jeu ici.
 import changelog from '../data/changelog.json';
-import { balance, buildings, enemies, gacha, greeds, heroDef, heroes, maxBuildingLevel, talents, traits, world, zoneInfo, BUILDING_IDS, GRAFT_IDS, RARITY_IDS, RESOURCE_IDS, resources } from '../sim/data';
+import { balance, curve, buildings, enemies, gacha, greeds, heroDef, heroes, maxBuildingLevel, talents, traits, world, zoneInfo, BUILDING_IDS, GRAFT_IDS, RARITY_IDS, RESOURCE_IDS, resources } from '../sim/data';
 import {
   bestiaryStars, bondKey, priceOf, levelCap, buildingLevels, canPay, canSing, creature, dominantBuilding, dreamReady, harvesterBonus, heroLevel,
   heroStats, huntsBeforeDream, huntsBeforeWake, instantHealCost, isNight, lootMultiplier, lullabyCalm, nightChangeIn, overloaded,
   readyHeroes, summonCost, teamCount, teamSize, tileCost, type Pull,
-  advisedPower, assist, buildingTotal, canLearn, challenge, teamPower, fastUnlocked, isAvailable, demolishGain, harvestBonus, openQuests, questProgress,
+  enemyPowerOf, toughGroup, assist, resting, buildingTotal, canLearn, challenge, teamPower, wakesSoon, groupsBeforeWake, fastUnlocked, isAvailable, demolishGain, harvestBonus, openQuests, questProgress,
 } from '../sim/game';
 import type { QuestDef } from '../sim/data';
 import { sound } from '../sound';
@@ -23,6 +23,8 @@ export interface UiState {
   /** Case dont le bâtiment attend une destination. */
   moving: number | null;
   confirmDemolish: boolean;
+  /** Résultat de la dernière recherche de mise à jour. */
+  update: string;
   message: string;
   /** Ressource dont la fiche est ouverte. */
   info: string;
@@ -63,7 +65,7 @@ export function bannerText(s: GameState): string {
 }
 
 function hint(s: GameState): string {
-  if (s.hunt) return 'Vos fées se battent seules. La jauge monte tant que le combat dure.';
+  if (s.hunt) return s.auto ? 'La chasse continue toute seule. Arrêtez-la pour changer d’équipe.' : 'Vos fées se battent seules. La jauge monte tant que le combat dure.';
   if (readyHeroes(s).length === 0) return 'Votre équipe est blessée : attendez, soignez-la ou changez de fées (onglet Fées).';
   if (dreamReady(s)) return 'La bête rêve ! Affrontez son rêve pour des récompenses rares.';
   if (s.stardust >= summonCost(s, 1)) return 'Vous avez de la poussière d’étoiles : semez un grain (onglet Invoquer).';
@@ -104,7 +106,7 @@ function huntView(s: GameState): string {
       const { name, gauge } = greeds[g];
       const mult = (lootMultiplier(s, g, s.zone, harvester) / lootMultiplier(s, 'prudent', s.zone, harvester)).toLocaleString('fr-FR', { maximumFractionDigits: 1 });
       const on = (hunt ? hunt.greed : s.greed) === g ? ' on' : '';
-      return button('greed', `${name}<small>récolte ×${mult}</small><small>réveil +${Math.round(gauge * creature(s).gauge)}</small>`, { arg: g, cls: `greed${on}`, disabled: !!hunt });
+      return button('greed', `${name}<small>récolte ×${mult}</small><small>réveil +${(gauge * creature(s).gauge).toLocaleString('fr-FR', { maximumFractionDigits: 1 })}</small>`, { arg: g, cls: `greed${on}`, disabled: !!hunt && !s.auto });
     })
     .join('');
   const zoneIndex = hunt ? hunt.zone : s.zone;
@@ -112,21 +114,27 @@ function huntView(s: GameState): string {
   const greed = hunt ? hunt.greed : s.greed;
   const level = challenge(s, zoneIndex, greed);
   const tune = assist(s) === 1 ? '' : ` · difficulté ${assist(s) > 1 ? '+' : '−'}${Math.round(Math.abs(assist(s) - 1) * 100)} %`;
-  const meter = `<p class="hint power">⚔️ Puissance ${teamPower(s)} · conseillée ${Math.round(advisedPower(s, zoneIndex, greed) * assist(s))} <b class="${level}">${level}</b>${tune}</p>`;
+  const meter = `<p class="hint power">⚔️ Puissance ${teamPower(s)} · ennemis ${enemyPowerOf(s, zoneIndex, greed)} <b class="${level}">${level}</b>${tune}</p>`;
   const zoneRow = `<div class="row zone">${button('zone', '◀', { arg: '-1', disabled: !!hunt || s.zone === 0 })}<div>${zone.name}<small>Boss : ${zone.boss}${zoneIndex === s.zoneMax ? ` · vaincu ${s.zoneWins ?? 0}/${balance.hunt.bossWinsPerZone} pour ouvrir la suite` : ''}</small></div>${button('zone', '▶', { arg: '1', disabled: !!hunt || s.zone >= s.zoneMax })}</div>`;
   let go: string;
-  if (hunt) {
+  if (s.auto) {
+    const left = hunt ? Math.max(0, balance.hunt.wave - (hunt.spawned ?? 0)) + hunt.enemies.length + (hunt.bossSpawned ? 0 : 1) : 0;
+    const status = hunt ? (hunt.dream ? 'combat de rêve' : `${toughGroup(s) && !hunt.dream ? 'groupe coriace · ' : ''}${left} à vaincre`) : resting(s) ? 'les fées se reposent' : 'prochain groupe dans un instant';
+    const loot = hunt ? RESOURCE_IDS.map((r) => `${resources[r].icon} ${Math.round(hunt.loot[r])}`).join('  ') : '';
+    const warn = s.gauge >= balance.gauge.shiver ? `<small>⏰ réveil dans ${groupsBeforeWake(s)} groupe(s)</small>` : '';
+    go = button('stop', `⏹ Arrêter la chasse<small>${status} ${loot}</small>${warn}`, { cls: 'go' });
+  } else if (hunt) {
     const boss = hunt.enemies.find((e) => e.type === 'boss' || e.type.startsWith('reve-'));
     const bossName = boss ? ` · ${boss.type === 'boss' ? zoneInfo(hunt.zone).boss : enemies[boss.type].name} !` : '';
     const loot = RESOURCE_IDS.map((r) => `${resources[r].icon} ${Math.round(hunt.loot[r])}`).join('  ');
     go = button('', `${hunt.dream ? 'Combat de rêve' : `Chasse en cours · ${Math.max(0, balance.hunt.wave - (hunt.spawned ?? 0)) + hunt.enemies.length + (hunt.bossSpawned ? 0 : 1)} à vaincre`}${bossName}<small>${loot}</small>`, { cls: 'go', disabled: true });
   } else {
-    go = button('hunt', 'Partir à la chasse', { cls: 'go', disabled: readyHeroes(s).length === 0 });
+    go = button('hunt', `Partir à la chasse<small>${wakesSoon(s) ? '⚠️ la bête se réveillera pendant ce groupe' : 'en continu'}</small>`, { cls: 'go', disabled: readyHeroes(s).length === 0 });
   }
   let extras = '';
-  if (!hunt && dreamReady(s)) {
+  if ((!hunt || s.auto) && dreamReady(s)) {
     const type = dominantBuilding(s)!;
-    extras += button('dream', `🌠 Affronter le rêve : ${enemies[`reve-${type}`].name}<small>${enemies[`reve-${type}`].desc} · né de votre ${buildings[type].name.toLowerCase()}</small>`, { cls: 'wide dream', disabled: readyHeroes(s).length === 0 });
+    extras += button('dream', `${s.dreamQueued ? '✓ Rêve prévu après ce groupe' : '🌠 Affronter le rêve'} : ${enemies[`reve-${type}`].name}<small>${enemies[`reve-${type}`].desc} · né de votre ${buildings[type].name.toLowerCase()}</small>`, { cls: 'wide dream', disabled: readyHeroes(s).length === 0 });
   } else if (!hunt && dominantBuilding(s)) {
     extras += `<p class="hint">🌠 La bête rêvera dans ${huntsBeforeDream(s)} chasse(s).</p>`;
   }
@@ -284,6 +292,8 @@ function moreView(s: GameState, ui: UiState): string {
 <div class="row">${button('pick', 'Importer un fichier')}${button('paste', 'Importer le texte collé')}</div>
 <textarea id="save-text" placeholder="Collez ici une sauvegarde"></textarea>
 <p class="hint">${ui.message}</p>
+${button('check', '🔄 Rechercher une mise à jour', { cls: 'wide' })}
+<p class="hint">${ui.update}</p>
 ${button('reset', ui.confirmReset ? 'Toucher encore pour tout effacer' : 'Nouvelle partie', { cls: 'wide' })}
 ${versionView()}`;
 }
@@ -339,7 +349,7 @@ export function modalView(s: GameState, ui: UiState): string {
     return `<div class="card"><h2>🌌 La bête s’est réveillée !</h2>
 <p>Le village a tremblé : ${a.lostLevels} niveau(x) perdus, dont ${a.lostBuildings} bâtiment(s) détruit(s).<br>Ressources emportées : ${lost}</p>
 <p>Vos fées sont saines et sauves. Vous repartez sur <b>${c.name}</b>. ${c.rule}</p>
-<p>Bonus permanent : <b>récolte +${percent(s.awakenings * balance.awakening.harvestBonus)}</b> · ✨ +${a.stardust}<br>Parasites : +${percent(s.awakenings * balance.awakening.enemyHpBonus)} de vie</p>
+<p>Bonus permanent : <b>récolte +${percent(s.awakenings * balance.awakening.harvestBonus)}</b> · ✨ +${a.stardust}<br>Parasites : +${percent(s.awakenings * curve.awakeningHeroBonus)} de force, comme vos fées</p>
 ${button('close', 'Reconstruire', { cls: 'go' })}</div>`;
   }
   if (s.offline) {
