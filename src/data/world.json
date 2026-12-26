@@ -67,8 +67,9 @@
   "lullaby": {
     "seve": 20,
     "calm": 8,
-    "calmPerLevel": 4,
-    "cooldown": 180
+    "cooldown": 180,
+    "calmMax": 30,
+    "calmHalf": 10
   },
   "bestiary": {
     "milestones": [

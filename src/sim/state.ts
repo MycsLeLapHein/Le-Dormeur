@@ -96,8 +96,12 @@ export function pay(state: GameState, cost: Resources): boolean {
   return true;
 }
 
-export const healRate = (state: GameState): number =>
-  balance.healing.ratePerSecond * (1 + buildingLevels(state, 'infirmerie') * (buildings.infirmerie.healBonus ?? 0));
+/** Bonus qui monte vite au début puis de moins en moins : il approche 1 sans jamais l'atteindre. */
+export const saturate = (level: number, half: number): number => level / (level + half);
+export const healRate = (state: GameState): number => {
+  const { healMax = 0, healHalf = 1 } = buildings.infirmerie;
+  return balance.healing.ratePerSecond * (1 + healMax * saturate(buildingLevels(state, 'infirmerie'), healHalf));
+};
 
 /** Somme d'un effet chiffré sur tous les bâtiments. */
 export const buildingTotal = (state: GameState, value: (type: (typeof BUILDING_IDS)[number]) => number): number =>

@@ -46,7 +46,8 @@ export function awaken(state: GameState): void {
 
 /** Les bâtiments de production travaillent tout seuls. */
 function produce(state: GameState, seconds: number): void {
-  const bonus = harvestBonus(state);
+  // La production suit la plus haute zone ouverte, comme le butin des chasses.
+  const bonus = harvestBonus(state) * Math.sqrt(zoneInfo(state.zoneMax).loot);
   for (const r of RESOURCE_IDS) {
     state.produced[r] += (buildingTotal(state, (t) => buildings[t].produces?.[r] ?? 0) * bonus * seconds) / 60;
     const whole = Math.floor(state.produced[r] + 1e-9);

@@ -1,5 +1,5 @@
 import { balance, buildingGrowth, buildingLevelCap, buildings, curve, demolishRefund, heroes, maxBuildingLevel, world, BUILDING_IDS, RESOURCE_IDS } from './data';
-import { buildingLevels, canPay, heroStats, noResources, ownedHero, pay, talent, teamSize } from './state';
+import { buildingLevels, canPay, heroStats, noResources, ownedHero, pay, saturate, talent, teamSize } from './state';
 import type { BuildingType, GameState, Resources } from './types';
 
 function scaled(cost: Partial<Resources>, factor: number): Resources {
@@ -125,7 +125,8 @@ export function instantHeal(state: GameState): boolean {
 
 export const lullabyCalm = (state: GameState): number => {
   const level = buildingLevels(state, 'berceuse');
-  return level ? world.lullaby.calm + (level - 1) * world.lullaby.calmPerLevel + talent(state, 'lullaby') : 0;
+  const { calm, calmMax, calmHalf } = world.lullaby;
+  return level ? Math.round(calm + (calmMax - calm) * saturate(level - 1, calmHalf)) + talent(state, 'lullaby') : 0;
 };
 export const canSing = (state: GameState): boolean =>
   lullabyCalm(state) > 0 && state.lullabyCooldown <= 0 && state.gauge > 0 && canPay(state, { ...noResources(), seve: world.lullaby.seve });

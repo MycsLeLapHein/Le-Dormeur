@@ -31,3 +31,20 @@ describe('difficulté', () => {
     expect(s.zone).toBe(8);
   });
 });
+
+describe('bonus de bâtiments bornés', () => {
+  it('berceuse et infirmerie restent raisonnables au niveau 100', () => {
+    const s = g.newGame(1);
+    s.tiles[0].building = { type: 'berceuse', level: 100 };
+    s.tiles[1].building = { type: 'infirmerie', level: 100 };
+    expect(g.lullabyCalm(s)).toBeLessThanOrEqual(30);
+    expect(g.healRate(s)).toBeLessThan(5 * g.healRate(g.newGame(1)));
+  });
+
+  it('les réveils relèvent la puissance conseillée', () => {
+    const s = g.newGame(1);
+    const before = g.advisedPower(s, 5, 'normal');
+    s.awakenings = 5;
+    expect(g.advisedPower(s, 5, 'normal')).toBeGreaterThan(before);
+  });
+});

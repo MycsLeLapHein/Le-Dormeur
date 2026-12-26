@@ -41,12 +41,13 @@ export interface BuildingDef {
   cost: Partial<Resources>;
   attackBonus?: number;
   heroLevels?: number;
-  healBonus?: number;
   harvestBonus?: number;
   stardustPerHour?: number;
   /** Condition de déblocage ; absente, le bâtiment est disponible dès le départ. */
   unlock?: { stat: string; goal: number; text: string };
   stardustBonus?: number;
+  healMax?: number;
+  healHalf?: number;
   produces?: Partial<Resources>;
 }
 export interface TalentNode {

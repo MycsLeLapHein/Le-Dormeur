@@ -21,12 +21,13 @@
     },
     "infirmerie": {
       "name": "Infirmerie",
-      "effect": "soins 25 % plus rapides",
+      "effect": "soins plus rapides (au plus 5 fois)",
       "cost": {
         "cristaux": 40,
         "seve": 15
       },
-      "healBonus": 0.25
+      "healMax": 4,
+      "healHalf": 8
     },
     "berceuse": {
       "name": "Berceuse",
@@ -57,7 +58,7 @@
     },
     "mine": {
       "name": "Mine de cristal",
-      "effect": "+10 cristaux par minute",
+      "effect": "+10 cristaux par minute, davantage à chaque zone ouverte",
       "cost": {
         "cristaux": 60,
         "ecailles": 10
@@ -73,7 +74,7 @@
     },
     "atelier": {
       "name": "Atelier d’écailles",
-      "effect": "+5 écailles par minute",
+      "effect": "+5 écailles par minute, davantage à chaque zone ouverte",
       "cost": {
         "cristaux": 70,
         "ecailles": 10
@@ -89,7 +90,7 @@
     },
     "verger": {
       "name": "Verger de sève",
-      "effect": "+4 sève par minute",
+      "effect": "+4 sève par minute, davantage à chaque zone ouverte",
       "cost": {
         "cristaux": 70,
         "seve": 10

@@ -109,7 +109,7 @@ function huntView(s: GameState): string {
   const greed = hunt ? hunt.greed : s.greed;
   const level = challenge(s, zoneIndex, greed);
   const tune = assist(s) === 1 ? '' : ` · difficulté ${assist(s) > 1 ? '+' : '−'}${Math.round(Math.abs(assist(s) - 1) * 100)} %`;
-  const meter = `<p class="hint power">⚔️ Puissance ${teamPower(s)} · conseillée ${Math.round(advisedPower(zoneIndex, greed) * assist(s))} <b class="${level}">${level}</b>${tune}</p>`;
+  const meter = `<p class="hint power">⚔️ Puissance ${teamPower(s)} · conseillée ${Math.round(advisedPower(s, zoneIndex, greed) * assist(s))} <b class="${level}">${level}</b>${tune}</p>`;
   const zoneRow = `<div class="row zone">${button('zone', '◀', { arg: '-1', disabled: !!hunt || s.zone === 0 })}<div>${zone.name}<small>Boss : ${zone.boss}${zoneIndex === s.zoneMax ? ` · vaincu ${s.zoneWins ?? 0}/${balance.hunt.bossWinsPerZone} pour ouvrir la suite` : ''}</small></div>${button('zone', '▶', { arg: '1', disabled: !!hunt || s.zone >= s.zoneMax })}</div>`;
   let go: string;
   if (hunt) {

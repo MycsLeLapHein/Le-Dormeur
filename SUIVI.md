@@ -54,3 +54,8 @@
 - Un seul bâtiment par type ; niveau max 100, plafond 10 + 5 toutes les 4 zones ; prix ×1,12 par niveau après 10.
 - Chasse : 10 monstres puis le boss, fin dès que tout est vaincu (limite cachée 60 s). Le réveil annoncé par chasse reste compté entier.
 - Réveil : 80 % des zones conservées.
+
+## 26/12 (0.10.0)
+- Berceuse : de 8 vers 30 au plus (+ talent). Infirmerie : soins ×5 au plus.
+- Production des mines, atelier et verger × racine du butin de la plus haute zone ouverte.
+- Puissance conseillée × racine (créature × réveils).
